@@ -1,0 +1,3174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2312A594'/%3E%3Ctext x='32' y='41' text-anchor='middle' fill='%23fff' font-size='22' font-family='sans-serif' font-weight='800'%3E%E6%83%A0%E5%AE%B6%3C/text%3E%3C/svg%3E" />
+  <title>惠家陪护 · 家政陪护扫码下单系统与管理后台（商业交互 Demo）</title>
+  <style>
+    :root {
+      --font-sans: "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", "Segoe UI", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-num: "SF Pro Display", "DIN Alternate", "Bahnschrift", "Segoe UI", -apple-system, sans-serif;
+
+      --teal: #12A594;
+      --teal-deep: #0D8577;
+      --teal-soft: #E9F8F5;
+      --teal-border: #B5E6DE;
+      --wx-green: #07C160;
+      --wx-green-deep: #06AD56;
+      --amber: #D97706;
+      --amber-soft: #FEF3C7;
+      --red: #DC2626;
+      --red-soft: #FEE2E2;
+      --blue: #2563EB;
+      --blue-soft: #EFF6FF;
+
+      --ink: #1E293B;
+      --ink-2: #475569;
+      --muted: #64748B;
+      --muted-2: #94A3B8;
+      --line: #E2E8F0;
+      --surface: #FFFFFF;
+      --canvas: #F5F8FA;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 70% 45% at 15% -5%, rgba(18, 165, 148, 0.24) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 88% 8%, rgba(56, 189, 248, 0.14) 0%, transparent 55%),
+        linear-gradient(180deg, #0D1B22 0%, #12252D 52%, #0E1D24 100%);
+      font-size: 13.5px;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; font-size: inherit; }
+    button { cursor: pointer; border: none; background: none; padding: 0; color: inherit; }
+    .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    /* ==================== 顶部双屏控制台 ==================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 80;
+      background: rgba(11, 24, 30, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 9px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-bar { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #16B8A6 0%, #0D8577 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      box-shadow: 0 4px 14px rgba(18, 165, 148, 0.4);
+      flex-shrink: 0;
+    }
+    .brand-meta { min-width: 0; }
+    .brand-title-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand-title {
+      color: #F1F5F9;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(18, 165, 148, 0.18);
+      border: 1px solid rgba(45, 212, 191, 0.32);
+      color: #5EEAD4;
+      font-size: 10.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #2DD4BF;
+      animation: pulseDot 2s infinite ease-in-out;
+    }
+    .brand-sub {
+      color: #94A3B8;
+      font-size: 11px;
+      margin-top: 1px;
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .seg-group {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg-btn {
+      padding: 5px 11px;
+      border-radius: 7px;
+      color: #CBD5E1;
+      font-size: 11.5px;
+      font-weight: 600;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+    .seg-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.07); }
+    .seg-btn.active {
+      background: linear-gradient(135deg, #14B8A6 0%, #0D9488 100%);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(13, 148, 136, 0.35);
+    }
+    .ghost-top-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: #E2E8F0;
+      font-size: 11.5px;
+      font-weight: 500;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+    .ghost-top-btn:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+    .ghost-top-btn.compliance-on {
+      border-color: rgba(251, 191, 36, 0.55);
+      background: rgba(251, 191, 36, 0.16);
+      color: #FDE68A;
+    }
+
+    /* ==================== 主舞台双屏布局 ==================== */
+    .stage {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 16px 20px 26px;
+      display: grid;
+      grid-template-columns: 392px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    body.view-mobile .stage {
+      grid-template-columns: minmax(0, 410px);
+      justify-content: center;
+    }
+    body.view-mobile .admin-pane { display: none; }
+    body.view-admin .stage {
+      grid-template-columns: minmax(0, 1280px);
+      justify-content: center;
+    }
+    body.view-admin .phone-pane { display: none; }
+
+    /* ==================== 左侧：手机客户端仿真机身 ==================== */
+    .phone-pane {
+      position: sticky;
+      top: 68px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .phone-frame {
+      width: 392px;
+      height: 816px;
+      border-radius: 42px;
+      background: #141B22;
+      padding: 10px;
+      box-shadow:
+        0 26px 65px rgba(0, 0, 0, 0.5),
+        0 0 0 1px rgba(255, 255, 255, 0.14),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.06);
+      position: relative;
+    }
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 33px;
+      background: #F4F7F7;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* 手机顶部微信状态栏与导航栏 */
+    .mp-header {
+      background: linear-gradient(180deg, #10A696 0%, #16B5A4 100%);
+      color: #fff;
+      flex-shrink: 0;
+      z-index: 15;
+    }
+    .mp-statusbar {
+      height: 24px;
+      padding: 4px 18px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .mp-status-icons { display: flex; align-items: center; gap: 5px; }
+    .mp-navbar {
+      height: 40px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+    .mp-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 8px 4px 2px;
+      border-radius: 8px;
+      min-width: 58px;
+    }
+    .mp-back-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .mp-back-btn.hidden { visibility: hidden; pointer-events: none; }
+    .mp-nav-title {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      max-width: 195px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mp-capsule {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 99px;
+      background: rgba(0, 0, 0, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+    .mp-capsule-sep { width: 1px; height: 12px; background: rgba(255, 255, 255, 0.35); }
+
+    /* 手机内容滚动区 */
+    .mp-body {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: #F4F7F7;
+      position: relative;
+      scroll-behavior: smooth;
+    }
+    .mp-body::-webkit-scrollbar { width: 3px; }
+    .mp-body::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, 0.16); border-radius: 99px; }
+
+    /* ==================== 参考图 1:1 首页视觉还原 ==================== */
+    .trust-strip {
+      background: #F7FAFA;
+      padding: 10px 10px 9px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      border-bottom: 1px solid #EDF2F2;
+    }
+    .trust-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #24303A;
+      white-space: nowrap;
+    }
+    .trust-item svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    .compliance-banner {
+      margin: 8px 11px 0;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      color: #92400E;
+      font-size: 10.5px;
+      line-height: 1.45;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .service-grid {
+      padding: 10px 11px 12px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .svc-card {
+      position: relative;
+      height: 108px;
+      border-radius: 14px;
+      padding: 11px 10px 9px 11px;
+      overflow: hidden;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+      cursor: pointer;
+    }
+    .svc-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.09);
+    }
+    .svc-card:active { transform: scale(0.985); }
+
+    /* 精准还原参考图 6 张柔和马卡龙底色 */
+    .svc-card.theme-hospital { background: linear-gradient(135deg, #E2E6FB 0%, #EAEEFC 100%); }
+    .svc-card.theme-homecare { background: linear-gradient(135deg, #D3F4E9 0%, #E1FAF1 100%); }
+    .svc-card.theme-escort   { background: linear-gradient(135deg, #C3EFFE 0%, #D9F5FF 100%); }
+    .svc-card.theme-nanny    { background: linear-gradient(135deg, #F1C9FC 0%, #F7DBFD 100%); }
+    .svc-card.theme-maternity{ background: linear-gradient(135deg, #FFD3E0 0%, #FFE4EC 100%); }
+    .svc-card.theme-about    { background: linear-gradient(135deg, #DDF0C6 0%, #EAF7D8 100%); }
+
+    .svc-card-head {
+      position: relative;
+      z-index: 2;
+      max-width: 112px;
+    }
+    .svc-title-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+    }
+    .svc-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #1F2937;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .svc-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 5px;
+      border-radius: 99px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+      transform: translateY(-4px);
+      white-space: nowrap;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+    }
+    .svc-sub {
+      margin-top: 5px;
+      font-size: 10.5px;
+      color: #5A6472;
+      font-weight: 500;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    .svc-cta {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      width: fit-content;
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 99px;
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+    }
+    .svc-cta svg { width: 11px; height: 11px; flex-shrink: 0; }
+    .svc-price-chip {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      z-index: 3;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.78);
+      color: #334155;
+      backdrop-filter: blur(4px);
+    }
+    .svc-illus {
+      position: absolute;
+      right: 1px;
+      bottom: 2px;
+      width: 78px;
+      height: 78px;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* 底部白色“★ 服务保障 ★”卡片 */
+    .guarantee-card {
+      margin: 0 11px 64px;
+      background: #FFFFFF;
+      border-radius: 18px;
+      padding: 12px 12px 13px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      border: 1px solid #EAF0F0;
+    }
+    .guarantee-title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #14A393;
+      letter-spacing: 0.04em;
+      margin-bottom: 9px;
+    }
+    .guarantee-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+    .g-box {
+      background: #F6FAFA;
+      border: 1px solid #E4F2F0;
+      border-radius: 10px;
+      padding: 7px 9px;
+    }
+    .g-box-t {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0F766E;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .g-box-d {
+      margin-top: 3px;
+      font-size: 10.5px;
+      color: #64748B;
+      line-height: 1.4;
+    }
+    .flow-steps {
+      margin-top: 11px;
+      padding-top: 10px;
+      border-top: 1px dashed #E2E8F0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+    .flow-step-num {
+      width: 20px;
+      height: 20px;
+      margin: 0 auto 3px;
+      border-radius: 50%;
+      background: #E6F7F4;
+      color: #0F8C7E;
+      font-size: 10.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .flow-step-txt { font-size: 10px; color: #475569; font-weight: 600; }
+    .company-foot {
+      margin-top: 10px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: #F8FAFC;
+      font-size: 10px;
+      color: #64748B;
+      text-align: center;
+    }
+
+    /* 悬浮在线客服按钮（精准还原右下角样式） */
+    .floating-cs {
+      position: absolute;
+      right: 8px;
+      bottom: 62px;
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      animation: floatSoft 3.2s ease-in-out infinite;
+    }
+    .floating-cs:hover { animation-play-state: paused; transform: scale(1.05); }
+    .cs-avatar-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #27C6B3 0%, #109E8E 100%);
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 6px 16px rgba(16, 158, 142, 0.36);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cs-pill-label {
+      margin-top: -10px;
+      background: linear-gradient(135deg, #16B3A0 0%, #0E9384 100%);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 99px;
+      border: 1.5px solid #FFFFFF;
+      box-shadow: 0 3px 8px rgba(14, 147, 132, 0.28);
+      white-space: nowrap;
+    }
+
+    /* 底部 Tab 导航栏 */
+    .mp-tabbar {
+      height: 54px;
+      background: #FFFFFF;
+      border-top: 1px solid #E8EFEF;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      flex-shrink: 0;
+      z-index: 20;
+    }
+    .mp-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: #64748B;
+      font-size: 10.5px;
+      font-weight: 600;
+      position: relative;
+    }
+    .mp-tab svg { width: 20px; height: 20px; }
+    .mp-tab.active { color: #12A594; }
+    .mp-tab-badge {
+      position: absolute;
+      top: 5px;
+      right: calc(50% - 20px);
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 99px;
+      background: #EF4444;
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #fff;
+    }
+
+    /* ==================== 服务详情与预约下单页 ==================== */
+    .detail-hero {
+      padding: 14px 14px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .detail-hero-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 240px;
+    }
+    .detail-hero h2 { margin: 0; font-size: 19px; font-weight: 800; color: #1E293B; }
+    .detail-hero p { margin: 5px 0 0; font-size: 11.5px; color: #475569; line-height: 1.45; }
+    .detail-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+    .detail-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.85);
+      color: #0F766E;
+    }
+    .detail-hero-illus {
+      position: absolute;
+      right: 8px;
+      bottom: 6px;
+      width: 96px;
+      height: 96px;
+      opacity: 0.95;
+      pointer-events: none;
+    }
+
+    .mp-card {
+      margin: 10px 11px;
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 12px 13px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      border: 1px solid #EDF2F4;
+    }
+    .mp-sec-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #1E293B;
+      margin: 0 0 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .mp-sec-sub { font-size: 10.5px; font-weight: 500; color: #64748B; }
+
+    .pkg-list { display: flex; flex-direction: column; gap: 8px; }
+    .pkg-option {
+      border: 1.5px solid #E2E8F0;
+      border-radius: 11px;
+      padding: 10px 11px;
+      background: #FBFDFE;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: left;
+    }
+    .pkg-option.selected {
+      border-color: #12A594;
+      background: #EDFAF7;
+      box-shadow: 0 3px 10px rgba(18, 165, 148, 0.12);
+    }
+    .pkg-name { font-size: 12.5px; font-weight: 700; color: #1E293B; }
+    .pkg-desc { font-size: 10.5px; color: #64748B; margin-top: 2px; line-height: 1.35; }
+    .pkg-price { font-size: 16px; font-weight: 800; color: #0F8C7E; white-space: nowrap; }
+    .pkg-unit { font-size: 10px; font-weight: 500; color: #64748B; }
+
+    .qty-row {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #F8FAFC;
+    }
+    .qty-btn:hover { background: #E2E8F0; }
+    .qty-val {
+      min-width: 34px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: #0F172A;
+    }
+
+    .form-field { margin-bottom: 9px; }
+    .form-field:last-child { margin-bottom: 0; }
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    .form-label .req { color: #EF4444; margin-left: 2px; }
+    .form-input, .form-textarea {
+      width: 100%;
+      border: 1px solid #D5DFE7;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #1E293B;
+      background: #F8FAFC;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .form-input:focus, .form-textarea:focus {
+      border-color: #12A594;
+      background: #fff;
+    }
+    .form-textarea { resize: none; height: 54px; }
+
+    .agree-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 11px;
+      color: #475569;
+      margin: 4px 11px 16px;
+      line-height: 1.45;
+    }
+    .agree-row input { margin-top: 2px; accent-color: #12A594; }
+    .link-teal { color: #0F8C7E; font-weight: 600; text-decoration: underline; cursor: pointer; }
+
+    .checkout-bar {
+      background: #FFFFFF;
+      border-top: 1px solid #E2E8F0;
+      padding: 8px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+    .checkout-total-label { font-size: 10.5px; color: #64748B; }
+    .checkout-total-val { font-size: 19px; font-weight: 800; color: #DC2626; line-height: 1.1; }
+    .wx-pay-btn {
+      background: linear-gradient(135deg, #07C160 0%, #05A853 100%);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 99px;
+      box-shadow: 0 5px 14px rgba(7, 193, 96, 0.34);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .wx-pay-btn:hover { filter: brightness(1.04); }
+
+    /* ==================== 我的订单页 ==================== */
+    .order-tabs {
+      background: #fff;
+      padding: 8px 10px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      border-bottom: 1px solid #E8EFEF;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .order-tabs::-webkit-scrollbar { display: none; }
+    .o-tab {
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748B;
+      background: #F1F5F9;
+      white-space: nowrap;
+    }
+    .o-tab.active { background: #12A594; color: #fff; }
+
+    .m-order-card {
+      margin: 10px 11px;
+      background: #fff;
+      border-radius: 14px;
+      padding: 12px;
+      border: 1px solid #E8EFF2;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+      animation: fadeSlideUp 0.2s ease;
+    }
+    .m-order-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #F1F5F9;
+      margin-bottom: 8px;
+    }
+    .m-order-no { font-size: 10.5px; color: #64748B; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .st-unpaid { background: #FEF3C7; color: #B45309; }
+    .st-pending { background: #EFF6FF; color: #1D4ED8; }
+    .st-serving { background: #E6F8F5; color: #0F766E; }
+    .st-done { background: #ECFDF5; color: #047857; }
+    .st-refunded { background: #F1F5F9; color: #64748B; }
+
+    .m-order-title { font-size: 13.5px; font-weight: 800; color: #1E293B; }
+    .m-order-meta { font-size: 11px; color: #64748B; margin-top: 3px; line-height: 1.5; }
+    .m-renewal-box {
+      margin-top: 9px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+      border: 1px solid #FCD34D;
+    }
+    .m-renewal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #92400E;
+    }
+    .m-renewal-desc { font-size: 10.5px; color: #78350F; margin: 3px 0 7px; }
+    .m-order-foot {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .m-btn-sm {
+      padding: 5px 11px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .m-btn-primary { background: #07C160; color: #fff; }
+    .m-btn-teal { background: #12A594; color: #fff; }
+    .m-btn-outline { border: 1px solid #CBD5E1; color: #475569; background: #fff; }
+
+    /* ==================== 手机端内弹窗（微信支付 / 客服 / 协议） ==================== */
+    .mp-sheet-mask {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 40;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .mp-sheet-mask.open { display: flex; }
+    .mp-sheet {
+      width: 100%;
+      background: #FFFFFF;
+      border-radius: 20px 20px 0 0;
+      padding: 16px 16px 20px;
+      max-height: 82%;
+      overflow-y: auto;
+      animation: fadeSlideUp 0.2s ease;
+    }
+    .wx-pay-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 11px;
+      border-bottom: 1px solid #F1F5F9;
+    }
+    .wx-pay-amount {
+      text-align: center;
+      padding: 18px 0 14px;
+    }
+    .wx-pay-merchant { font-size: 12px; color: #64748B; }
+    .wx-pay-money { font-size: 32px; font-weight: 800; color: #0F172A; margin-top: 4px; }
+    .wx-pay-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      padding: 9px 0;
+      border-top: 1px solid #F1F5F9;
+      color: #475569;
+    }
+    .wx-confirm-btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 11px;
+      border-radius: 11px;
+      background: #07C160;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .wx-cancel-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 9px;
+      border-radius: 11px;
+      background: #F1F5F9;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* ==================== 右侧：PC 商家管理后台 ==================== */
+    .admin-pane {
+      background: #F6F9FB;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.34);
+      overflow: hidden;
+      min-height: 816px;
+      display: flex;
+      flex-direction: column;
+    }
+    .admin-topbar {
+      background: #FFFFFF;
+      border-bottom: 1px solid #E2E8F0;
+      padding: 13px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .admin-brand { display: flex; align-items: center; gap: 10px; }
+    .admin-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #12A594 0%, #0D7A6D 100%);
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .admin-title { font-size: 15px; font-weight: 800; color: #0F172A; }
+    .admin-sub { font-size: 11.5px; color: #64748B; }
+    .admin-right-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .merchant-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      color: #047857;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .admin-user-pill {
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: #F1F5F9;
+      color: #334155;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .admin-nav {
+      background: #FFFFFF;
+      border-bottom: 1px solid #E2E8F0;
+      padding: 0 20px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+    .an-tab {
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #64748B;
+      border-bottom: 2.5px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .an-tab:hover { color: #0F172A; }
+    .an-tab.active { color: #0F8C7E; border-bottom-color: #12A594; }
+    .an-count {
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: #E6F8F5;
+      color: #0F766E;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    .admin-body {
+      padding: 18px 20px 22px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    /* 实时联动通知条 */
+    .sync-banner {
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #E8FBF6 0%, #F0FDF9 100%);
+      border: 1px solid #99E6D8;
+      color: #0F5E55;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 14px 15px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025);
+    }
+    .kpi-label { font-size: 11.5px; color: #64748B; font-weight: 600; }
+    .kpi-val { font-size: 23px; font-weight: 800; color: #0F172A; margin-top: 4px; line-height: 1.2; }
+    .kpi-val.teal { color: #0F8C7E; }
+    .kpi-val.red { color: #DC2626; }
+    .kpi-sub { font-size: 11px; color: #94A3B8; margin-top: 4px; }
+
+    .panel-grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .panel-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 15px 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025);
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .panel-title { font-size: 14px; font-weight: 800; color: #0F172A; }
+
+    .bar-row { margin-bottom: 10px; }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+    .bar-track { height: 8px; border-radius: 99px; background: #EEF2F6; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.35s ease; }
+
+    /* 后台表格与筛选条 */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .a-input, .a-select {
+      height: 34px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 0 10px;
+      font-size: 12.5px;
+      color: #1E293B;
+      background: #FFFFFF;
+      outline: none;
+    }
+    .a-input:focus, .a-select:focus { border-color: #12A594; }
+    .a-btn {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .a-btn-teal { background: #12A594; color: #fff; }
+    .a-btn-teal:hover { background: #0D8577; }
+    .a-btn-outline { background: #fff; border: 1px solid #CBD5E1; color: #334155; }
+    .a-btn-outline:hover { background: #F8FAFC; border-color: #94A3B8; }
+    .a-btn-amber { background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; }
+    .a-btn-amber:hover { background: #FDE68A; }
+    .a-btn-red { background: #FEE2E2; color: #B91C1C; border: 1px solid #FECACA; }
+    .a-btn-red:hover { background: #FECACA; }
+    .a-btn-xs { height: 26px; padding: 0 8px; font-size: 11px; border-radius: 6px; }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table.a-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    table.a-table th {
+      text-align: left;
+      padding: 9px 10px;
+      background: #F8FAFC;
+      color: #475569;
+      font-weight: 700;
+      border-bottom: 1px solid #E2E8F0;
+      white-space: nowrap;
+    }
+    table.a-table td {
+      padding: 10px;
+      border-bottom: 1px solid #F1F5F9;
+      vertical-align: top;
+      color: #1E293B;
+    }
+    table.a-table tr:hover td { background: #F9FCFC; }
+    .act-group { display: flex; flex-wrap: wrap; gap: 4px; }
+
+    /* 服务改价卡片 */
+    .svc-admin-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .svc-admin-card {
+      background: #fff;
+      border: 1px solid #E2E8F0;
+      border-radius: 13px;
+      padding: 13px 14px;
+    }
+    .svc-admin-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #F1F5F9;
+    }
+    .pkg-edit-row {
+      display: grid;
+      grid-template-columns: 1fr 82px 54px auto;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+    .pkg-edit-row:last-child { margin-bottom: 0; }
+
+    /* 后台通用弹窗 */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(4px);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-mask.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 460px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      animation: fadeSlideUp 0.18s ease;
+    }
+    .modal-title { font-size: 15.5px; font-weight: 800; color: #0F172A; margin: 0 0 12px; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+    /* 全局 Toast（固定底部居中，绝不遮挡顶部标题栏） */
+    .toast-box {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 600;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast-box.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ==================== 手机窄屏自适应（375x812 零横向溢出） ==================== */
+    @media (max-width: 1120px) {
+      .stage { grid-template-columns: 1fr; padding: 12px; }
+      .phone-pane { position: static; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .panel-grid-2, .svc-admin-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .topbar { padding: 8px 10px; gap: 7px; }
+      .brand-title { font-size: 12.2px; }
+      .brand-sub { display: none; }
+      .live-pill { font-size: 10px; padding: 1px 7px; }
+      .stage { padding: 8px; gap: 12px; }
+      .phone-frame {
+        width: 100%;
+        max-width: 100%;
+        height: 760px;
+        border-radius: 22px;
+        padding: 5px;
+      }
+      .phone-screen { border-radius: 18px; }
+      .admin-body { padding: 12px; }
+      .admin-topbar { padding: 10px 12px; }
+      .admin-nav { padding: 0 10px; }
+      .pkg-edit-row { grid-template-columns: 1fr 72px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部商业演示控制条 -->
+  <header class="topbar">
+    <div class="brand-bar">
+      <div class="brand-mark">惠家</div>
+      <div class="brand-meta">
+        <div class="brand-title-line">
+          <span class="brand-title">天祝县惠家服务有限公司 · 家政陪护扫码下单系统</span>
+          <span class="live-pill"><span class="live-dot"></span>客户端 ↔ PC后台 0 秒联动 Demo</span>
+        </div>
+        <div class="brand-sub">1:1 还原参考图视觉 · 轻量下单版（扫码微信支付 + 后台改价/续费单/原路退款/Excel 对账导出）</div>
+      </div>
+    </div>
+
+    <div class="top-controls">
+      <div class="seg-group" id="viewSwitch">
+        <button class="seg-btn active" data-view="both">双屏联动</button>
+        <button class="seg-btn" data-view="mobile">仅扫码客户端</button>
+        <button class="seg-btn" data-view="admin">仅PC管理后台</button>
+      </div>
+      <button class="ghost-top-btn" id="complianceToggleBtn" title="切换预览服务号H5原文案与微信小程序家政合规文案">当前：服务号 H5 原文案</button>
+      <button class="ghost-top-btn" id="qrPosterBtn">生成床头扫码牌</button>
+      <button class="ghost-top-btn" id="resetDemoBtn">重置演示</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- ==================== 左侧：客户端手机扫码页面 ==================== -->
+    <section class="phone-pane">
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <!-- 手机顶部导航 -->
+          <div class="mp-header">
+            <div class="mp-statusbar">
+              <span class="num">09:41</span>
+              <div class="mp-status-icons">
+                <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><rect x="0" y="6" width="2.2" height="4" rx="0.8" fill="#fff"/><rect x="3.5" y="4" width="2.2" height="6" rx="0.8" fill="#fff"/><rect x="7" y="2" width="2.2" height="8" rx="0.8" fill="#fff"/><rect x="10.5" y="0" width="2.2" height="10" rx="0.8" fill="#fff"/></svg>
+                <span style="font-size:10px;">5G</span>
+                <svg width="20" height="10" viewBox="0 0 20 10" fill="none"><rect x="0.6" y="0.8" width="16.5" height="8.4" rx="2" stroke="#fff" stroke-width="1.1"/><rect x="2.2" y="2.4" width="12.5" height="5.2" rx="1" fill="#fff"/><rect x="18" y="3.2" width="1.5" height="3.6" rx="0.6" fill="#fff"/></svg>
+              </div>
+            </div>
+            <div class="mp-navbar">
+              <button class="mp-back-btn hidden" id="mpBackBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                返回
+              </button>
+              <div class="mp-nav-title" id="mpNavTitle">惠家陪护服务</div>
+              <div class="mp-capsule" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2.5"/><circle cx="19" cy="12" r="2"/></svg>
+                <span class="mp-capsule-sep"></span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="#fff"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- 手机主体视图容器 -->
+          <div class="mp-body" id="mpBody"></div>
+
+          <!-- 底部提交栏（仅下单详情页显示） -->
+          <div class="checkout-bar" id="mpCheckoutBar" style="display:none;">
+            <div>
+              <div class="checkout-total-label">合计实付（直达公司商户号）</div>
+              <div class="checkout-total-val num" id="mpCheckoutTotal">¥280.00</div>
+            </div>
+            <button class="wx-pay-btn" id="mpSubmitOrderBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+              微信安全支付
+            </button>
+          </div>
+
+          <!-- 右下角悬浮在线客服（首页与订单页显示） -->
+          <button class="floating-cs" id="floatingCsBtn" title="点击联系在线客服">
+            <div class="cs-avatar-circle">
+              <svg viewBox="0 0 64 64" width="44" height="44" fill="none">
+                <circle cx="32" cy="32" r="30" fill="#1AB5A3"/>
+                <path d="M16 58c2-11 9-16 16-16s14 5 16 16" fill="#FFFFFF"/>
+                <path d="M26 42l6 8 6-8" fill="#E0F7F4"/>
+                <circle cx="32" cy="26" r="10.5" fill="#FFE0CC"/>
+                <path d="M21 25c0-7 5-12 11-12s11 5 11 12c-2-4-6-6-11-6s-9 2-11 6z" fill="#4A2E5B"/>
+                <path d="M20 26c-1 5 0 10 3 13l2-4c-2-2-2-6-2-9h-3zM44 26c1 5 0 10-3 13l-2-4c2-2 2-6 2-9h3z" fill="#4A2E5B"/>
+                <path d="M20 26a12 12 0 0 1 24 0" stroke="#F43F85" stroke-width="2.6" stroke-linecap="round"/>
+                <rect x="17.5" y="23.5" width="4" height="7" rx="2" fill="#F43F85"/>
+                <rect x="42.5" y="23.5" width="4" height="7" rx="2" fill="#F43F85"/>
+                <path d="M44 29c0 4-3 6-8 6" stroke="#F43F85" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="35.5" cy="35" r="1.7" fill="#F43F85"/>
+                <circle cx="28.5" cy="26" r="1.2" fill="#334155"/>
+                <circle cx="35.5" cy="26" r="1.2" fill="#334155"/>
+                <path d="M29.5 30.2c1.4 1.3 3.6 1.3 5 0" stroke="#D97766" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="cs-pill-label">在线客服</span>
+          </button>
+
+          <!-- 底部 3 Tab 栏 -->
+          <nav class="mp-tabbar" id="mpTabbar">
+            <button class="mp-tab active" data-mptab="home">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+              <span>首页</span>
+            </button>
+            <button class="mp-tab" data-mptab="orders">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></svg>
+              <span>我的订单</span>
+              <span class="mp-tab-badge" id="mpOrderBadge" style="display:none;">1</span>
+            </button>
+            <button class="mp-tab" data-mptab="about">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+              <span>关于我们</span>
+            </button>
+          </nav>
+
+          <!-- 手机端底部弹出层（微信支付 / 在线客服 / 隐私协议） -->
+          <div class="mp-sheet-mask" id="mpSheetMask">
+            <div class="mp-sheet" id="mpSheetContent"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 右侧：PC 商家管理后台 ==================== -->
+    <section class="admin-pane">
+      <div class="admin-topbar">
+        <div class="admin-brand">
+          <div class="admin-logo">后台</div>
+          <div>
+            <div class="admin-title">惠家陪护 · 商家 PC 管理后台</div>
+            <div class="admin-sub">天祝县惠家服务有限公司（轻量下单版 · 改价 / 接单对账 / 续费单 / 原路退款 / Excel 导出）</div>
+          </div>
+        </div>
+        <div class="admin-right-meta">
+          <span class="merchant-pill">● 微信商户号已直连（货款直达对公户）</span>
+          <span class="admin-user-pill">管理员：王纯云</span>
+        </div>
+      </div>
+
+      <nav class="admin-nav" id="adminNav">
+        <button class="an-tab active" data-atab="overview">经营总览</button>
+        <button class="an-tab" data-atab="orders">订单与对账管理 <span class="an-count" id="anOrderCount">0</span></button>
+        <button class="an-tab" data-atab="services">服务项目与改价</button>
+        <button class="an-tab" data-atab="settings">页面与客服配置</button>
+      </nav>
+
+      <div class="admin-body" id="adminBody"></div>
+    </section>
+  </main>
+
+  <!-- PC 后台弹窗（发起续费/尾款、退款确认、床头扫码牌） -->
+  <div class="modal-mask" id="adminModalMask">
+    <div class="modal-box" id="adminModalBox"></div>
+  </div>
+
+  <!-- 全局轻提示 -->
+  <div class="toast-box" id="toastBox"></div>
+
+  <script>
+    /* ==================== 6 张 1:1 定制矢量插画（零外部图片依赖，完全离线商用安全） ==================== */
+    const ILLUS = {
+      hospital: `
+        <svg viewBox="0 0 110 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="16" y="14" width="38" height="40" rx="6" fill="#CBD5FA" opacity="0.55"/>
+          <rect x="22" y="20" width="12" height="16" rx="2" fill="#FFFFFF" opacity="0.8"/>
+          <rect x="37" y="20" width="12" height="16" rx="2" fill="#FFFFFF" opacity="0.8"/>
+          <line x1="88" y1="22" x2="88" y2="76" stroke="#64748B" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="82" y1="22" x2="94" y2="22" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+          <rect x="83" y="26" width="10" height="14" rx="3" fill="#93C5FD"/>
+          <rect x="20" y="54" width="60" height="22" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+          <rect x="20" y="45" width="7" height="36" rx="3" fill="#637BF0"/>
+          <rect x="74" y="56" width="6" height="25" rx="2.5" fill="#637BF0"/>
+          <path d="M36 58h36c3 0 5 2 5 5v11H36V58z" fill="#7D96F2"/>
+          <circle cx="33" cy="54" r="6" fill="#FDE1CF"/>
+          <path d="M29 50c2-3 7-3 9 0" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="62" cy="30" r="6.5" fill="#FDE1CF"/>
+          <path d="M56 29c1-5 11-5 12 0" fill="#334155"/>
+          <path d="M53 40c0-3 4-5 9-5s9 2 9 5v18H53V40z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+          <rect x="59" y="42" width="6" height="2" rx="1" fill="#EF4444"/>
+          <rect x="61" y="40" width="2" height="6" rx="1" fill="#EF4444"/>
+          <ellipse cx="55" cy="84" rx="42" ry="5" fill="#9FAEF4" opacity="0.35"/>
+        </svg>`,
+      homecare: `
+        <svg viewBox="0 0 110 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="14" y="14" width="32" height="32" rx="5" fill="#BAE6FD" stroke="#FFFFFF" stroke-width="2"/>
+          <line x1="30" y1="14" x2="30" y2="46" stroke="#FFFFFF" stroke-width="2"/>
+          <line x1="14" y1="30" x2="46" y2="30" stroke="#FFFFFF" stroke-width="2"/>
+          <path d="M22 60h66l-4 18H26l-4-18z" fill="#3B82F6"/>
+          <rect x="20" y="52" width="68" height="12" rx="5" fill="#EFF6FF"/>
+          <rect x="19" y="46" width="6" height="36" rx="3" fill="#2563EB"/>
+          <rect x="84" y="56" width="5.5" height="26" rx="2.5" fill="#2563EB"/>
+          <circle cx="72" cy="49" r="6.5" fill="#FDE1CF"/>
+          <path d="M67 47c2-4 9-4 11 0" fill="#94A3B8"/>
+          <path d="M44 54h24c4 0 6 3 6 7v4H44V54z" fill="#60A5FA"/>
+          <circle cx="48" cy="28" r="6.5" fill="#FDE1CF"/>
+          <path d="M42 27c1-5 11-5 12 0" fill="#334155"/>
+          <path d="M39 38c0-3 4-5 9-5s9 2 9 5v16H39V38z" fill="#FFFFFF" stroke="#99E2D0" stroke-width="1.4"/>
+          <circle cx="24" cy="70" r="6" fill="#22C55E" opacity="0.85"/>
+          <rect x="20" y="74" width="8" height="8" rx="2" fill="#D97706"/>
+          <ellipse cx="55" cy="85" rx="42" ry="5" fill="#6EE7B7" opacity="0.4"/>
+        </svg>`,
+      escort: `
+        <svg viewBox="0 0 110 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="28" y="10" width="38" height="44" rx="4" fill="#FFFFFF" opacity="0.88"/>
+          <line x1="47" y1="10" x2="47" y2="54" stroke="#BAE6FD" stroke-width="2"/>
+          <line x1="28" y1="32" x2="66" y2="32" stroke="#BAE6FD" stroke-width="2"/>
+          <line x1="18" y1="34" x2="18" y2="79" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+          <rect x="13" y="38" width="10" height="12" rx="3" fill="#93C5FD"/>
+          <circle cx="52" cy="70" r="14" stroke="#334155" stroke-width="3.2" fill="#E2E8F0"/>
+          <circle cx="52" cy="70" r="4" fill="#475569"/>
+          <circle cx="34" cy="78" r="5" stroke="#334155" stroke-width="2.5" fill="#fff"/>
+          <path d="M36 62h24v8H36z" fill="#475569"/>
+          <circle cx="48" cy="43" r="6" fill="#FDE1CF"/>
+          <path d="M43 41c2-3 8-3 10 0" fill="#94A3B8"/>
+          <path d="M40 50h14v13H40z" fill="#64748B" rx="4"/>
+          <circle cx="72" cy="31" r="6.5" fill="#FDE1CF"/>
+          <path d="M66 30c1-5 11-5 12 0" fill="#1E3A8A"/>
+          <path d="M64 40c0-3 3.5-5 8-5s8 2 8 5v24H64V40z" fill="#3B82F6"/>
+          <path d="M64 47l-8 8" stroke="#3B82F6" stroke-width="4" stroke-linecap="round"/>
+          <rect x="66" y="64" width="5" height="16" rx="2" fill="#1E40AF"/>
+          <rect x="73" y="64" width="5" height="16" rx="2" fill="#1E40AF"/>
+          <ellipse cx="55" cy="86" rx="40" ry="5" fill="#7DD3FC" opacity="0.45"/>
+        </svg>`,
+      nanny: `
+        <svg viewBox="0 0 110 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="12" y="48" width="66" height="34" rx="4" fill="#E0F2FE" stroke="#93C5FD" stroke-width="1.5"/>
+          <rect x="12" y="45" width="66" height="6" rx="2" fill="#FFFFFF"/>
+          <rect x="17" y="56" width="16" height="20" rx="2" fill="#FFFFFF" opacity="0.85"/>
+          <rect x="37" y="56" width="16" height="20" rx="2" fill="#FFFFFF" opacity="0.85"/>
+          <rect x="20" y="34" width="18" height="11" rx="3" fill="#F59E0B"/>
+          <rect x="23" y="31" width="12" height="3" rx="1.5" fill="#B45309"/>
+          <circle cx="62" cy="24" r="7" fill="#FDE1CF"/>
+          <path d="M55 23c1-6 13-6 14 0v6h-2v-4H57v4h-2v-6z" fill="#334155"/>
+          <path d="M52 34c0-3 4.5-5 10-5s10 2 10 5v26H52V34z" fill="#22C55E"/>
+          <path d="M56 38h12v22H56z" fill="#FFFFFF" opacity="0.92"/>
+          <path d="M52 39l-10 4" stroke="#FDE1CF" stroke-width="3.5" stroke-linecap="round"/>
+          <rect x="55" y="60" width="5.5" height="21" rx="2" fill="#334155"/>
+          <rect x="63" y="60" width="5.5" height="21" rx="2" fill="#334155"/>
+          <path d="M84 68c0-9 5-14 10-14 2 8-1 14-10 14z" fill="#16A34A"/>
+          <path d="M84 68c0-9-5-14-10-14-2 8 1 14 10 14z" fill="#22C55E"/>
+          <rect x="78" y="68" width="13" height="14" rx="3" fill="#D97706"/>
+          <ellipse cx="55" cy="86" rx="43" ry="5" fill="#D8B4FE" opacity="0.45"/>
+        </svg>`,
+      maternity: `
+        <svg viewBox="0 0 110 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="58" cy="52" r="36" fill="#FFFFFF" opacity="0.45"/>
+          <path d="M40 24c0-10 8-16 17-16 10 0 16 7 16 17 0 9-4 17-9 21H42c-2-7-2-15-2-22z" fill="#6B4F4B"/>
+          <circle cx="56" cy="28" r="9.5" fill="#FFE0CC"/>
+          <path d="M48 25c3-5 13-5 17 0" fill="#6B4F4B"/>
+          <path d="M53 31c1.8 1.5 4.2 1.5 6 0" stroke="#D97766" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M36 52c0-10 9-16 20-16s20 6 20 16v28H36V52z" fill="#E9B8D8"/>
+          <ellipse cx="60" cy="64" rx="24" ry="13" fill="#93C5FD"/>
+          <ellipse cx="62" cy="62" rx="18" ry="9" fill="#BFDBFE"/>
+          <circle cx="48" cy="59" r="7.5" fill="#FFE4D6"/>
+          <path d="M45 58c1 1 2 1 3 0M51 58c1 1 2 1 3 0" stroke="#64748B" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M38 56c5 6 15 11 26 10" stroke="#FFE0CC" stroke-width="6.5" stroke-linecap="round"/>
+          <ellipse cx="56" cy="85" rx="34" ry="5" fill="#FDA4AF" opacity="0.4"/>
+        </svg>`,
+      about: `
+        <svg viewBox="0 0 110 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="14" width="30" height="36" rx="5" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5" transform="rotate(-8 20 14)"/>
+          <circle cx="34" cy="26" r="5" fill="#38BDF8"/>
+          <rect x="25" y="34" width="18" height="3" rx="1.5" fill="#CBD5E1"/>
+          <rect x="25" y="40" width="13" height="3" rx="1.5" fill="#CBD5E1"/>
+          <circle cx="52" cy="36" r="10" stroke="#EF4444" stroke-width="2.6" fill="#E0F2FE" opacity="0.85"/>
+          <line x1="59" y1="43" x2="67" y2="51" stroke="#EF4444" stroke-width="3" stroke-linecap="round"/>
+          <rect x="34" y="54" width="52" height="28" rx="4" fill="#1E3A5F"/>
+          <rect x="48" y="46" width="20" height="12" rx="2" fill="#3B82F6"/>
+          <circle cx="78" cy="24" r="6.5" fill="#FDE1CF"/>
+          <path d="M72 23c1-5 11-5 12 0" fill="#334155"/>
+          <path d="M70 33c0-3 3.5-5 8-5s8 2 8 5v23H70V33z" fill="#F59E0B"/>
+          <rect x="73" y="56" width="5" height="24" rx="2" fill="#1D4ED8"/>
+          <rect x="80" y="56" width="5" height="24" rx="2" fill="#1D4ED8"/>
+          <path d="M22 68c0-8 5-13 9-13 2 7-1 13-9 13z" fill="#16A34A"/>
+          <rect x="18" y="68" width="11" height="14" rx="2.5" fill="#0D9488"/>
+          <ellipse cx="55" cy="86" rx="42" ry="5" fill="#A3E635" opacity="0.35"/>
+        </svg>`
+    };
+
+    /* ==================== 初始业务数据（100% 匹配天祝县惠家服务有限公司轻量下单版） ==================== */
+    function createInitialState() {
+      return {
+        complianceMode: false, // false=服务号H5参考图原文案, true=微信小程序家政去医疗词合规文案
+        mpTab: "home",         // home | detail | orders | about
+        activeServiceId: null,
+        mpOrderFilter: "all",
+        adminTab: "overview",  // overview | orders | services | settings
+        adminOrderFilterStatus: "all",
+        adminOrderFilterSvc: "all",
+        adminOrderSearch: "",
+        syncMessage: "系统已就绪：在左侧手机扫码下单，或右侧改价、发起续费单、退款，双端 0 秒实时同步。",
+        site: {
+          appName: "惠家陪护服务",
+          companyName: "天祝县惠家服务有限公司",
+          creditCode: "91620623MAKUWD2F60",
+          legalPerson: "王纯云",
+          address: "甘肃省武威市天祝藏族自治县打柴沟镇打柴沟村一组42号",
+          phone: "195-2640-1393",
+          wechatId: "HuiJia_Care2026",
+          serviceHours: "每日 07:30 - 22:00（住院急单 24 小时响应）",
+          trustBadges: ["专业服务", "全程保障", "高效便捷", "贴心暖心"],
+          guaranteeHeadline: "服务保障",
+          aboutIntro: "天祝县惠家服务有限公司立足天祝本地，专注病人陪护服务、居家养老照料、母婴生活护理及居民日常生活家政服务。所有下单费用透明公开，微信扫码一键支付直达公司对公商户号，提供正规对账与全流程售后保障。"
+        },
+        services: [
+          {
+            id: "hospital",
+            title: "住院陪护",
+            safeTitle: "全天陪护",
+            tag: "住院",
+            safeTag: "照料",
+            tagBg: "#F1848A",
+            sub: "用心陪护 品质保障",
+            ctaText: "立即下单",
+            ctaBg: "#7890E8",
+            theme: "theme-hospital",
+            addrLabel: "医院及病区床号",
+            addrPlaceholder: "如：天祝县人民医院 住院部3楼 12床",
+            intro: "面向住院期间生活不便人群提供一对一日常起居照料、协助翻身洗漱、订餐喂饭及夜间陪守（纯生活照料，不含医疗诊疗）。",
+            packages: [
+              { id: "h1", name: "一对一 24 小时全天陪护", desc: "全天贴身生活照料、翻身擦洗、夜间看护", price: 280, unit: "天", active: true },
+              { id: "h2", name: "白班 12 小时生活陪护", desc: "08:00-20:00 日间起居协助、餐食照料", price: 180, unit: "天", active: true },
+              { id: "h3", name: "住院陪护预约定金", desc: "先付定金锁定护工档期，上岗后补齐尾款", price: 100, unit: "单", active: true }
+            ]
+          },
+          {
+            id: "homecare",
+            title: "居家陪护",
+            safeTitle: "居家照护",
+            tag: "居家",
+            safeTag: "居家",
+            tagBg: "#52BDF3",
+            sub: "陪护无忧 爱如家人",
+            ctaText: "点击下单",
+            ctaBg: "#4DC2A2",
+            theme: "theme-homecare",
+            addrLabel: "家庭详细服务地址",
+            addrPlaceholder: "如：天祝县华藏寺镇惠民小区 3号楼 201",
+            intro: "面向居家术后休养及高龄长者提供上门生活照料、营养备餐、助浴起居及日常陪伴，让家属工作更安心。",
+            packages: [
+              { id: "hc1", name: "居家全天贴心照护", desc: "居家起居照料、营养备餐与散步陪伴", price: 260, unit: "天", active: true },
+              { id: "hc2", name: "居家半天生活照护（4小时）", desc: "上午或下午上门做饭、清洁与老人陪护", price: 150, unit: "次", active: true },
+              { id: "hc3", name: "长者居家包月预约定金", desc: "长期居家照护方案对接，定金可抵服务费", price: 200, unit: "单", active: true }
+            ]
+          },
+          {
+            id: "escort",
+            title: "就医陪诊",
+            safeTitle: "出行陪同",
+            tag: "陪检",
+            safeTag: "跑腿",
+            tagBg: "#EE8A8E",
+            sub: "陪诊贴心 就医不难",
+            ctaText: "点击下单",
+            ctaBg: "#2596BA",
+            theme: "theme-escort",
+            addrLabel: "服务地点 / 接送地址",
+            addrPlaceholder: "如：天祝县人民医院门诊大厅 / 家里上门接",
+            intro: "协助老人、孕妇及异地人员完成院内排队取号、轮椅推扶、指引检查及代取生活物资等全程陪同跑腿服务（非医疗行为）。",
+            packages: [
+              { id: "e1", name: "半天全程陪同服务（4小时内）", desc: "院内陪同排队、指引跑腿、轮椅协助", price: 198, unit: "次", active: true },
+              { id: "e2", name: "全天全程陪同服务（8小时内）", desc: "全天专人陪同、多科室引导、代取报告打印件", price: 328, unit: "次", active: true }
+            ]
+          },
+          {
+            id: "nanny",
+            title: "居家保姆",
+            safeTitle: "居家保姆",
+            tag: "",
+            safeTag: "",
+            tagBg: "",
+            sub: "生活起居照顾",
+            ctaText: "点击下单",
+            ctaBg: "#8D1EA8",
+            theme: "theme-nanny",
+            addrLabel: "家庭详细地址",
+            addrPlaceholder: "如：天祝县城北新区义埔社区 5栋 402",
+            intro: "提供家庭日常三餐制作、家居保洁整理、衣物洗护及老人/孩童日常起居照料，本地阿姨实名备案上岗。",
+            packages: [
+              { id: "n1", name: "白班居家保姆（预约定金）", desc: "安排本地阿姨面试试工，满意后签约付尾款", price: 200, unit: "单", active: true },
+              { id: "n2", name: "单次深度家政保洁（4小时）", desc: "全屋擦拭整理、厨房卫浴深度清洁", price: 168, unit: "次", active: true },
+              { id: "n3", name: "住家保姆月度服务套餐", desc: "26天/月全职住家，含三餐与全屋家务", price: 4200, unit: "月", active: true }
+            ]
+          },
+          {
+            id: "maternity",
+            title: "月嫂服务",
+            safeTitle: "母婴护理",
+            tag: "",
+            safeTag: "",
+            tagBg: "",
+            sub: "金牌月嫂 专业护理",
+            ctaText: "点击下单",
+            ctaBg: "#F3789D",
+            theme: "theme-maternity",
+            addrLabel: "产妇居住地址 / 医院",
+            addrPlaceholder: "如：天祝县华藏寺镇新城区阳光花园 2单元 501",
+            intro: "提供新生儿日常洗护抚触、喂养习惯培养、产妇月子餐调理及日常起居照料（非医疗母婴生活护理）。",
+            packages: [
+              { id: "m1", name: "金牌月嫂预约定金", desc: "锁定预产期档期与阿姨对接，定金抵扣总费用", price: 300, unit: "单", active: true },
+              { id: "m2", name: "26 天标准母婴生活护理", desc: "新生儿生活照护 + 营养月子餐 + 产妇起居照顾", price: 7800, unit: "期", active: true }
+            ]
+          }
+        ],
+        orders: [
+          {
+            id: "HJ20261219001",
+            wxTradeNo: "420000249120261219882101",
+            serviceId: "hospital",
+            serviceName: "住院陪护",
+            pkgName: "一对一 24 小时全天陪护",
+            unitPrice: 280,
+            qty: 3,
+            unit: "天",
+            amount: 840,
+            serviceDate: "2026-12-19",
+            address: "天祝县人民医院 住院部3楼 12床",
+            customer: "李明华",
+            phone: "13893521108",
+            remark: "老人行动不便，需要夜间勤翻身",
+            status: "serving", // unpaid | pending | serving | done | refunded
+            createdAt: "2026-12-19 08:42",
+            adminNote: "已安排王阿姨上岗，家属反馈良好",
+            renewals: [
+              {
+                id: "RN2026121901",
+                reason: "住院陪护续费加 2 天（12月22日-12月23日）",
+                amount: 560,
+                paid: false,
+                createdAt: "2026-12-19 15:10"
+              }
+            ]
+          },
+          {
+            id: "HJ20261219002",
+            wxTradeNo: "420000249120261219773205",
+            serviceId: "escort",
+            serviceName: "就医陪诊",
+            pkgName: "半天全程陪同服务（4小时内）",
+            unitPrice: 198,
+            qty: 1,
+            unit: "次",
+            amount: 198,
+            serviceDate: "2026-12-20",
+            address: "天祝县人民医院门诊一楼大厅",
+            customer: "张桂兰",
+            phone: "15293508841",
+            remark: "需协助推轮椅做心电图及拍片",
+            status: "pending",
+            createdAt: "2026-12-19 10:15",
+            adminNote: "待电话确认明早8:30碰头地点",
+            renewals: []
+          },
+          {
+            id: "HJ20261218003",
+            wxTradeNo: "420000249120261218661942",
+            serviceId: "homecare",
+            serviceName: "居家陪护",
+            pkgName: "居家全天贴心照护",
+            unitPrice: 260,
+            qty: 2,
+            unit: "天",
+            amount: 520,
+            serviceDate: "2026-12-18",
+            address: "天祝县华藏寺镇团结小区 6号楼 302",
+            customer: "马志强",
+            phone: "13993564420",
+            remark: "清淡饮食，高血压老人",
+            status: "serving",
+            createdAt: "2026-12-18 14:20",
+            adminNote: "已对接刘护工上门",
+            renewals: []
+          },
+          {
+            id: "HJ20261217004",
+            wxTradeNo: "420000249120261217552019",
+            serviceId: "maternity",
+            serviceName: "月嫂服务",
+            pkgName: "金牌月嫂预约定金",
+            unitPrice: 300,
+            qty: 1,
+            unit: "单",
+            amount: 300,
+            serviceDate: "2026-12-28",
+            address: "天祝县城北新区东坪佳苑 2栋 1102",
+            customer: "赵晓雪",
+            phone: "18193517709",
+            remark: "预产期月底，优先有经验本地月嫂",
+            status: "done",
+            createdAt: "2026-12-17 16:05",
+            adminNote: "已完成阿姨面试并签订线下服务协议",
+            renewals: []
+          },
+          {
+            id: "HJ20261216005",
+            wxTradeNo: "420000249120261216441088",
+            serviceId: "nanny",
+            serviceName: "居家保姆",
+            pkgName: "单次深度家政保洁（4小时）",
+            unitPrice: 168,
+            qty: 1,
+            unit: "次",
+            amount: 168,
+            serviceDate: "2026-12-16",
+            address: "天祝县打柴沟镇顺达家园 1栋 401",
+            customer: "周建国",
+            phone: "13689352219",
+            remark: "重点清理厨房油烟与玻璃",
+            status: "done",
+            createdAt: "2026-12-16 09:30",
+            adminNote: "服务完毕，客户已验收",
+            renewals: []
+          },
+          {
+            id: "HJ20261215006",
+            wxTradeNo: "420000249120261215331204",
+            serviceId: "escort",
+            serviceName: "就医陪诊",
+            pkgName: "全天全程陪同服务（8小时内）",
+            unitPrice: 328,
+            qty: 1,
+            unit: "次",
+            amount: 328,
+            serviceDate: "2026-12-15",
+            address: "天祝县中医院门诊楼",
+            customer: "陈玉梅",
+            phone: "15193549903",
+            remark: "家属临时请假改为自行陪同",
+            status: "refunded",
+            createdAt: "2026-12-15 07:50",
+            adminNote: "客户提前取消，已微信原路全额退回",
+            refundReason: "家属临时自行陪同，提前申请取消",
+            renewals: []
+          }
+        ],
+        bookingDraft: {
+          pkgId: null,
+          qty: 1,
+          serviceDate: "2026-12-20",
+          address: "",
+          customer: "王家属",
+          phone: "13893506688",
+          remark: "",
+          agreed: true
+        }
+      };
+    }
+
+    let STATE = createInitialState();
+
+    /* ==================== 通用工具函数 ==================== */
+    const STATUS_MAP = {
+      unpaid: { label: "待支付", cls: "st-unpaid" },
+      pending: { label: "待安排", cls: "st-pending" },
+      serving: { label: "服务中", cls: "st-serving" },
+      done: { label: "已完成", cls: "st-done" },
+      refunded: { label: "已退款", cls: "st-refunded" }
+    };
+
+    function fmtMoney(n) {
+      return Number(n || 0).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getDisplayTitle(svc) {
+      return STATE.complianceMode ? svc.safeTitle : svc.title;
+    }
+
+    function getDisplayTag(svc) {
+      return STATE.complianceMode ? svc.safeTag : svc.tag;
+    }
+
+    function getOrderPaidTotal(order) {
+      if (order.status === "unpaid") return 0;
+      const renewalPaid = (order.renewals || []).reduce((s, r) => s + (r.paid ? r.amount : 0), 0);
+      return order.amount + renewalPaid;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastBox");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function setSyncBanner(msg) {
+      STATE.syncMessage = msg;
+    }
+
+    function nowStr() {
+      const d = new Date();
+      const pad = (x) => String(x).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    /* ==================== 渲染左侧：手机扫码客户端 ==================== */
+    function renderMobile() {
+      const body = document.getElementById("mpBody");
+      const backBtn = document.getElementById("mpBackBtn");
+      const navTitle = document.getElementById("mpNavTitle");
+      const checkoutBar = document.getElementById("mpCheckoutBar");
+      const tabbar = document.getElementById("mpTabbar");
+      const csBtn = document.getElementById("floatingCsBtn");
+
+      // 更新订单角标（待付款订单数 + 待支付续费单数）
+      const pendingPayCount = STATE.orders.reduce((cnt, o) => {
+        let c = o.status === "unpaid" ? 1 : 0;
+        c += (o.renewals || []).filter((r) => !r.paid && o.status !== "refunded").length;
+        return cnt + c;
+      }, 0);
+      const badge = document.getElementById("mpOrderBadge");
+      if (pendingPayCount > 0) {
+        badge.style.display = "flex";
+        badge.textContent = pendingPayCount;
+      } else {
+        badge.style.display = "none";
+      }
+
+      document.querySelectorAll(".mp-tab").forEach((b) => {
+        b.classList.toggle("active", b.dataset.mptab === STATE.mpTab);
+      });
+
+      if (STATE.mpTab === "detail") {
+        backBtn.classList.remove("hidden");
+        checkoutBar.style.display = "flex";
+        tabbar.style.display = "none";
+        csBtn.style.display = "none";
+        renderMobileDetail(body, navTitle);
+        return;
+      }
+
+      backBtn.classList.add("hidden");
+      checkoutBar.style.display = "none";
+      tabbar.style.display = "grid";
+      csBtn.style.display = "flex";
+
+      if (STATE.mpTab === "home") {
+        navTitle.textContent = STATE.site.appName;
+        renderMobileHome(body);
+      } else if (STATE.mpTab === "orders") {
+        navTitle.textContent = "我的订单";
+        renderMobileOrders(body);
+      } else if (STATE.mpTab === "about") {
+        navTitle.textContent = "关于我们";
+        renderMobileAbout(body);
+      }
+    }
+
+    function renderMobileHome(container) {
+      const trustIcons = [
+        `<svg viewBox="0 0 24 24" fill="none" stroke="#14A696" stroke-width="2"><polygon points="12 2 22 9 12 22 2 9"/><polyline points="2 9 12 13 22 9"/></svg>`,
+        `<svg viewBox="0 0 24 24" fill="none" stroke="#14A696" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6l8-4z"/><text x="12" y="15.5" text-anchor="middle" font-size="9" font-weight="800" fill="#14A696" stroke="none">保</text></svg>`,
+        `<svg viewBox="0 0 24 24" fill="none" stroke="#14A696" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11V6a2 2 0 1 1 4 0v6"/><path d="M16 11a2 2 0 1 1 4 0v4a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-2.7L4.5 14a1.8 1.8 0 0 1 2.6-2.4L9 13V9a2 2 0 1 1 3 0"/></svg>`,
+        `<svg viewBox="0 0 24 24" fill="none" stroke="#14A696" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><path d="M12 16.5s-4.5-2.7-4.5-5.7a2.6 2.6 0 0 1 4.5-1.7 2.6 2.6 0 0 1 4.5 1.7c0 3-4.5 5.7-4.5 5.7z" fill="#14A696" stroke="none"/></svg>`
+      ];
+
+      const trustHtml = STATE.site.trustBadges.slice(0, 4).map((t, i) => `
+        <div class="trust-item">${trustIcons[i % 4]}<span>${escapeHtml(t)}</span></div>
+      `).join("");
+
+      const complianceHtml = STATE.complianceMode ? `
+        <div class="compliance-banner">
+          <span>⚠️</span>
+          <span>当前为<strong>微信小程序家政类目合规文案预览</strong>（已将“住院/陪诊”调整为生活照料/出行陪同表述，便于快速过审）。</span>
+        </div>` : "";
+
+      const orderIconSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="14" y2="12"/><polyline points="12 16 15 16 15 19"/></svg>`;
+      const heartHandSvg = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5s-7-4.3-7-9.6A4.2 4.2 0 0 1 12 8.2a4.2 4.2 0 0 1 7 2.7c0 5.3-7 9.6-7 9.6z"/></svg>`;
+
+      const cardsHtml = STATE.services.map((svc) => {
+        const activePkgs = svc.packages.filter((p) => p.active);
+        const minPrice = activePkgs.length ? Math.min(...activePkgs.map((p) => p.price)) : 0;
+        const title = getDisplayTitle(svc);
+        const tag = getDisplayTag(svc);
+        return `
+          <div class="svc-card ${svc.theme}" data-open-svc="${svc.id}" role="button" tabindex="0">
+            ${minPrice > 0 ? `<span class="svc-price-chip num">¥${minPrice}起</span>` : `<span class="svc-price-chip">暂未上架</span>`}
+            <div class="svc-card-head">
+              <div class="svc-title-row">
+                <span class="svc-title">${escapeHtml(title)}</span>
+                ${tag ? `<span class="svc-tag" style="background:${svc.tagBg};">${escapeHtml(tag)}</span>` : ""}
+              </div>
+              <div class="svc-sub">${escapeHtml(svc.sub)}</div>
+            </div>
+            <span class="svc-cta" style="background:${svc.ctaBg};">
+              ${orderIconSvg}
+              <span>${escapeHtml(svc.ctaText)}</span>
+            </span>
+            <div class="svc-illus">${ILLUS[svc.id]}</div>
+          </div>`;
+      }).join("");
+
+      const aboutCardHtml = `
+        <div class="svc-card theme-about" data-open-about="1" role="button" tabindex="0">
+          <div class="svc-card-head">
+            <div class="svc-title-row">
+              <span class="svc-title">关于我们</span>
+            </div>
+            <div class="svc-sub">用心服务 让您放心</div>
+          </div>
+          <span class="svc-cta" style="background:#5A932E;">
+            ${heartHandSvg}
+            <span>点击进入</span>
+          </span>
+          <div class="svc-illus">${ILLUS.about}</div>
+        </div>`;
+
+      container.innerHTML = `
+        <div class="trust-strip">${trustHtml}</div>
+        ${complianceHtml}
+        <div class="service-grid">
+          ${cardsHtml}
+          ${aboutCardHtml}
+        </div>
+        <div class="guarantee-card">
+          <div class="guarantee-title">
+            <span>★</span>
+            <span>${escapeHtml(STATE.site.guaranteeHeadline)}</span>
+            <span>★</span>
+          </div>
+          <div class="guarantee-grid">
+            <div class="g-box">
+              <div class="g-box-t">✓ 正规企业直营</div>
+              <div class="g-box-d">微信收款直达公司对公账户，订单凭证全程可查</div>
+            </div>
+            <div class="g-box">
+              <div class="g-box-t">✓ 明码标价透明</div>
+              <div class="g-box-d">无隐形乱收费，住院加天续费需客户核对确认</div>
+            </div>
+            <div class="g-box">
+              <div class="g-box-t">✓ 本地持证上岗</div>
+              <div class="g-box-d">护工、保姆、月嫂实名审核，服务贴心更省心</div>
+            </div>
+            <div class="g-box">
+              <div class="g-box-t">✓ 售后快速响应</div>
+              <div class="g-box-d">不满意支持协商更换，未服务订单支持原路退款</div>
+            </div>
+          </div>
+          <div class="flow-steps">
+            <div><div class="flow-step-num">1</div><div class="flow-step-txt">扫码选服务</div></div>
+            <div><div class="flow-step-num">2</div><div class="flow-step-txt">微信安全付</div></div>
+            <div><div class="flow-step-num">3</div><div class="flow-step-txt">专人快联系</div></div>
+            <div><div class="flow-step-num">4</div><div class="flow-step-txt">安心享保障</div></div>
+          </div>
+          <div class="company-foot">${escapeHtml(STATE.site.companyName)} · 咨询热线 ${escapeHtml(STATE.site.phone)}</div>
+        </div>
+      `;
+
+      container.querySelectorAll("[data-open-svc]").forEach((el) => {
+        el.addEventListener("click", () => openServiceDetail(el.dataset.openSvc));
+      });
+      container.querySelector("[data-open-about]").addEventListener("click", () => {
+        STATE.mpTab = "about";
+        renderMobile();
+      });
+    }
+
+    function openServiceDetail(svcId) {
+      const svc = STATE.services.find((s) => s.id === svcId);
+      if (!svc) return;
+      const activePkgs = svc.packages.filter((p) => p.active);
+      if (!activePkgs.length) {
+        showToast("该服务当前暂无上架套餐，可在右侧后台开启上架");
+        return;
+      }
+      STATE.activeServiceId = svcId;
+      STATE.mpTab = "detail";
+      STATE.bookingDraft.pkgId = activePkgs[0].id;
+      STATE.bookingDraft.qty = 1;
+      if (!STATE.bookingDraft.address) {
+        STATE.bookingDraft.address = svc.id === "hospital"
+          ? "天祝县人民医院 住院部4楼 08床"
+          : "天祝县华藏寺镇惠民小区 2号楼 301";
+      }
+      renderMobile();
+      document.getElementById("mpBody").scrollTop = 0;
+    }
+
+    function renderMobileDetail(container, navTitle) {
+      const svc = STATE.services.find((s) => s.id === STATE.activeServiceId);
+      if (!svc) {
+        STATE.mpTab = "home";
+        renderMobile();
+        return;
+      }
+      const displayTitle = getDisplayTitle(svc);
+      navTitle.textContent = displayTitle + "预约";
+      const activePkgs = svc.packages.filter((p) => p.active);
+      let selPkg = activePkgs.find((p) => p.id === STATE.bookingDraft.pkgId) || activePkgs[0];
+      if (!selPkg) {
+        STATE.mpTab = "home";
+        renderMobile();
+        return;
+      }
+      STATE.bookingDraft.pkgId = selPkg.id;
+      const total = selPkg.price * STATE.bookingDraft.qty;
+      document.getElementById("mpCheckoutTotal").textContent = "¥" + fmtMoney(total);
+
+      container.innerHTML = `
+        <div class="detail-hero ${svc.theme}">
+          <div class="detail-hero-inner">
+            <h2>${escapeHtml(displayTitle)}</h2>
+            <p>${escapeHtml(svc.intro)}</p>
+            <div class="detail-badges">
+              <span class="detail-badge">明码标价</span>
+              <span class="detail-badge">微信直付对公户</span>
+              <span class="detail-badge">可原路退款</span>
+            </div>
+          </div>
+          <div class="detail-hero-illus">${ILLUS[svc.id]}</div>
+        </div>
+
+        <div class="mp-card">
+          <div class="mp-sec-title">
+            <span>选择服务套餐</span>
+            <span class="mp-sec-sub">右侧后台改价实时生效</span>
+          </div>
+          <div class="pkg-list">
+            ${activePkgs.map((p) => `
+              <button class="pkg-option ${p.id === selPkg.id ? "selected" : ""}" data-pick-pkg="${p.id}">
+                <div>
+                  <div class="pkg-name">${escapeHtml(p.name)}</div>
+                  <div class="pkg-desc">${escapeHtml(p.desc)}</div>
+                </div>
+                <div style="text-align:right;">
+                  <div class="pkg-price num">¥${p.price}</div>
+                  <div class="pkg-unit">/${escapeHtml(p.unit)}</div>
+                </div>
+              </button>
+            `).join("")}
+          </div>
+          <div class="qty-row">
+            <span style="font-size:12px;font-weight:700;color:#334155;">预约数量 / 天数（${escapeHtml(selPkg.unit)}）</span>
+            <div class="qty-stepper">
+              <button class="qty-btn" id="qtyMinus">−</button>
+              <span class="qty-val num" id="qtyVal">${STATE.bookingDraft.qty}</span>
+              <button class="qty-btn" id="qtyPlus">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mp-card">
+          <div class="mp-sec-title">
+            <span>填写预约信息</span>
+            <span class="mp-sec-sub">下单后专人电话对接</span>
+          </div>
+          <div class="form-field">
+            <label class="form-label">预约开始日期<span class="req">*</span></label>
+            <input type="date" class="form-input" id="fServiceDate" value="${escapeHtml(STATE.bookingDraft.serviceDate)}" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">${escapeHtml(svc.addrLabel)}<span class="req">*</span></label>
+            <input type="text" class="form-input" id="fAddress" placeholder="${escapeHtml(svc.addrPlaceholder)}" value="${escapeHtml(STATE.bookingDraft.address)}" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:8px;">
+            <div class="form-field">
+              <label class="form-label">联系人<span class="req">*</span></label>
+              <input type="text" class="form-input" id="fCustomer" placeholder="您的称呼" value="${escapeHtml(STATE.bookingDraft.customer)}" />
+            </div>
+            <div class="form-field">
+              <label class="form-label">联系电话<span class="req">*</span></label>
+              <input type="tel" class="form-input" id="fPhone" placeholder="11位手机号" value="${escapeHtml(STATE.bookingDraft.phone)}" />
+            </div>
+          </div>
+          <div class="form-field">
+            <label class="form-label">服务需求备注（选填）</label>
+            <textarea class="form-textarea" id="fRemark" placeholder="如：被照护人情况、特殊饮食或护理习惯说明">${escapeHtml(STATE.bookingDraft.remark)}</textarea>
+          </div>
+        </div>
+
+        <label class="agree-row">
+          <input type="checkbox" id="fAgree" ${STATE.bookingDraft.agreed ? "checked" : ""} />
+          <span>我已阅读并同意<span class="link-teal" id="openPolicyLink">《用户服务协议与隐私保护指引》</span>，知悉本服务为非医疗性质生活陪护与家政服务。</span>
+        </label>
+      `;
+
+      container.querySelectorAll("[data-pick-pkg]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          STATE.bookingDraft.pkgId = btn.dataset.pickPkg;
+          renderMobile();
+        });
+      });
+      document.getElementById("qtyMinus").addEventListener("click", () => {
+        if (STATE.bookingDraft.qty > 1) {
+          STATE.bookingDraft.qty -= 1;
+          renderMobile();
+        }
+      });
+      document.getElementById("qtyPlus").addEventListener("click", () => {
+        if (STATE.bookingDraft.qty < 30) {
+          STATE.bookingDraft.qty += 1;
+          renderMobile();
+        }
+      });
+      ["fServiceDate", "fAddress", "fCustomer", "fPhone", "fRemark"].forEach((id) => {
+        const el = document.getElementById(id);
+        const keyMap = {
+          fServiceDate: "serviceDate",
+          fAddress: "address",
+          fCustomer: "customer",
+          fPhone: "phone",
+          fRemark: "remark"
+        };
+        el.addEventListener("input", () => { STATE.bookingDraft[keyMap[id]] = el.value; });
+      });
+      document.getElementById("fAgree").addEventListener("change", (e) => {
+        STATE.bookingDraft.agreed = e.target.checked;
+      });
+      document.getElementById("openPolicyLink").addEventListener("click", (e) => {
+        e.preventDefault();
+        openPolicySheet();
+      });
+    }
+
+    function renderMobileOrders(container) {
+      const filters = [
+        { k: "all", t: "全部" },
+        { k: "unpaid", t: "待支付" },
+        { k: "pending", t: "待安排" },
+        { k: "serving", t: "服务中" },
+        { k: "done", t: "已完成" },
+        { k: "refunded", t: "已退款" }
+      ];
+      const list = STATE.orders.filter((o) => STATE.mpOrderFilter === "all" || o.status === STATE.mpOrderFilter);
+
+      container.innerHTML = `
+        <div class="order-tabs">
+          ${filters.map((f) => `<button class="o-tab ${STATE.mpOrderFilter === f.k ? "active" : ""}" data-of="${f.k}">${f.t}</button>`).join("")}
+        </div>
+        ${list.length === 0 ? `
+          <div style="text-align:center;padding:52px 20px;color:#94A3B8;font-size:12.5px;">暂无该状态订单</div>
+        ` : list.map((o) => {
+          const st = STATUS_MAP[o.status] || STATUS_MAP.pending;
+          const paidTotal = getOrderPaidTotal(o);
+          const unpaidRenewals = (o.renewals || []).filter((r) => !r.paid && o.status !== "refunded");
+          const paidRenewals = (o.renewals || []).filter((r) => r.paid);
+          return `
+            <div class="m-order-card">
+              <div class="m-order-top">
+                <span class="m-order-no num">单号：${escapeHtml(o.id)}</span>
+                <span class="status-pill ${st.cls}">${st.label}</span>
+              </div>
+              <div class="m-order-title">${escapeHtml(o.serviceName)} · ${escapeHtml(o.pkgName)}</div>
+              <div class="m-order-meta">
+                <div>预约日期：${escapeHtml(o.serviceDate)}（数量 ${o.qty} ${escapeHtml(o.unit)}）</div>
+                <div>服务地点：${escapeHtml(o.address)}</div>
+                <div>联 系 人：${escapeHtml(o.customer)}（${escapeHtml(o.phone)}）</div>
+                ${paidRenewals.length ? `<div style="color:#0F766E;font-weight:600;">已含续费/尾款：${paidRenewals.length} 笔（+¥${fmtMoney(paidRenewals.reduce((s,r)=>s+r.amount,0))}）</div>` : ""}
+                ${o.status === "refunded" ? `<div style="color:#DC2626;">退款说明：${escapeHtml(o.refundReason || "已原路退回微信零钱/银行卡")}</div>` : ""}
+              </div>
+              ${unpaidRenewals.map((r) => `
+                <div class="m-renewal-box">
+                  <div class="m-renewal-head">
+                    <span>待确认续费 / 尾款账单</span>
+                    <span class="num" style="font-size:14px;">¥${fmtMoney(r.amount)}</span>
+                  </div>
+                  <div class="m-renewal-desc">${escapeHtml(r.reason)}（商家后台发起于 ${escapeHtml(r.createdAt)}）</div>
+                  <button class="m-btn-sm m-btn-primary" style="width:100%;padding:7px;" data-pay-renewal="${o.id}|${r.id}">核对无误 · 立即微信支付 ¥${fmtMoney(r.amount)}</button>
+                </div>
+              `).join("")}
+              <div class="m-order-foot">
+                <div>
+                  <span style="font-size:10.5px;color:#64748B;">${o.status === "unpaid" ? "待付金额" : (o.status === "refunded" ? "已退金额" : "累计实付")} </span>
+                  <span class="num" style="font-size:15px;font-weight:800;color:${o.status === "refunded" ? "#64748B" : "#DC2626"};">¥${fmtMoney(o.status === "unpaid" ? o.amount : (o.status === "refunded" ? paidTotal : paidTotal))}</span>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  ${o.status === "unpaid" ? `<button class="m-btn-sm m-btn-primary" data-pay-unpaid="${o.id}">立即支付</button>` : ""}
+                  <button class="m-btn-sm m-btn-outline" data-cs-order="${o.id}">联系客服</button>
+                </div>
+              </div>
+            </div>`;
+        }).join("")}
+      `;
+
+      container.querySelectorAll("[data-of]").forEach((b) => {
+        b.addEventListener("click", () => {
+          STATE.mpOrderFilter = b.dataset.of;
+          renderMobile();
+        });
+      });
+      container.querySelectorAll("[data-pay-unpaid]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const order = STATE.orders.find((o) => o.id === b.dataset.payUnpaid);
+          if (order) openWeChatPaySheet({ type: "existing", order });
+        });
+      });
+      container.querySelectorAll("[data-pay-renewal]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const [oid, rid] = b.dataset.payRenewal.split("|");
+          const order = STATE.orders.find((o) => o.id === oid);
+          const renewal = order && (order.renewals || []).find((r) => r.id === rid);
+          if (order && renewal) openWeChatPaySheet({ type: "renewal", order, renewal });
+        });
+      });
+      container.querySelectorAll("[data-cs-order]").forEach((b) => {
+        b.addEventListener("click", () => openCustomerServiceSheet(b.dataset.csOrder));
+      });
+    }
+
+    function renderMobileAbout(container) {
+      container.innerHTML = `
+        <div style="background:linear-gradient(135deg,#12A594 0%,#0E8577 100%);color:#fff;padding:18px 15px 22px;">
+          <div style="font-size:17px;font-weight:800;">${escapeHtml(STATE.site.companyName)}</div>
+          <div style="font-size:11.5px;opacity:0.9;margin-top:4px;">统一社会信用代码：${escapeHtml(STATE.site.creditCode)}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+            <span style="background:rgba(255,255,255,0.18);padding:2px 8px;border-radius:99px;font-size:10.5px;">病人陪护服务</span>
+            <span style="background:rgba(255,255,255,0.18);padding:2px 8px;border-radius:99px;font-size:10.5px;">居家养老照料</span>
+            <span style="background:rgba(255,255,255,0.18);padding:2px 8px;border-radius:99px;font-size:10.5px;">母婴生活护理</span>
+            <span style="background:rgba(255,255,255,0.18);padding:2px 8px;border-radius:99px;font-size:10.5px;">居民家政服务</span>
+          </div>
+        </div>
+
+        <div class="mp-card" style="margin-top:-10px;">
+          <div class="mp-sec-title">企业简介</div>
+          <div style="font-size:12px;color:#475569;line-height:1.65;">${escapeHtml(STATE.site.aboutIntro)}</div>
+        </div>
+
+        <div class="mp-card">
+          <div class="mp-sec-title">联系与服务时间</div>
+          <div style="font-size:12px;color:#334155;line-height:1.8;">
+            <div><strong>服务热线：</strong><span class="num" style="color:#0F8C7E;font-weight:700;">${escapeHtml(STATE.site.phone)}</span></div>
+            <div><strong>客服微信：</strong>${escapeHtml(STATE.site.wechatId)}</div>
+            <div><strong>响应时段：</strong>${escapeHtml(STATE.site.serviceHours)}</div>
+            <div><strong>公司地址：</strong>${escapeHtml(STATE.site.address)}</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+            <button class="m-btn-sm m-btn-teal" style="padding:9px;" id="aboutCallBtn">一键拨打电话</button>
+            <button class="m-btn-sm m-btn-outline" style="padding:9px;" id="aboutCsBtn">联系在线客服</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("aboutCallBtn").addEventListener("click", () => {
+        showToast("已唤起系统拨号：" + STATE.site.phone);
+      });
+      document.getElementById("aboutCsBtn").addEventListener("click", () => openCustomerServiceSheet());
+    }
+
+    /* ==================== 手机端底部弹窗（微信支付 / 客服 / 隐私协议） ==================== */
+    function openMpSheet(html) {
+      const mask = document.getElementById("mpSheetMask");
+      document.getElementById("mpSheetContent").innerHTML = html;
+      mask.classList.add("open");
+    }
+    function closeMpSheet() {
+      document.getElementById("mpSheetMask").classList.remove("open");
+    }
+
+    function openWeChatPaySheet(ctx) {
+      let amount = 0;
+      let itemTitle = "";
+      if (ctx.type === "new") {
+        amount = ctx.pkg.price * ctx.draft.qty;
+        itemTitle = `${getDisplayTitle(ctx.svc)} - ${ctx.pkg.name} ×${ctx.draft.qty}`;
+      } else if (ctx.type === "existing") {
+        amount = ctx.order.amount;
+        itemTitle = `${ctx.order.serviceName} - ${ctx.order.pkgName}`;
+      } else if (ctx.type === "renewal") {
+        amount = ctx.renewal.amount;
+        itemTitle = `续费/尾款：${ctx.renewal.reason}`;
+      }
+
+      openMpSheet(`
+        <div class="wx-pay-header">
+          <div style="display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;color:#0F172A;">
+            <span style="width:18px;height:18px;border-radius:5px;background:#07C160;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;">¥</span>
+            微信安全支付
+          </div>
+          <button id="closePaySheet" style="font-size:18px;color:#94A3B8;padding:0 4px;">×</button>
+        </div>
+        <div class="wx-pay-amount">
+          <div class="wx-pay-merchant">${escapeHtml(STATE.site.companyName)}</div>
+          <div class="wx-pay-money num">¥${fmtMoney(amount)}</div>
+        </div>
+        <div class="wx-pay-row"><span>服务内容</span><span style="color:#0F172A;font-weight:600;max-width:210px;text-align:right;">${escapeHtml(itemTitle)}</span></div>
+        <div class="wx-pay-row"><span>资金去向</span><span style="color:#047857;font-weight:700;">直达甲方企业微信商户号</span></div>
+        <div class="wx-pay-row"><span>付款方式</span><span style="color:#0F172A;font-weight:600;">微信零钱 / 银行卡</span></div>
+        <button class="wx-confirm-btn" id="confirmWxPayBtn">确认微信支付 ¥${fmtMoney(amount)}</button>
+        ${ctx.type === "new" ? `<button class="wx-cancel-btn" id="saveUnpaidOrderBtn">暂不支付（生成待付款订单测试）</button>` : `<button class="wx-cancel-btn" id="cancelPaySheetBtn">稍后支付</button>`}
+      `);
+
+      document.getElementById("closePaySheet").addEventListener("click", closeMpSheet);
+      const cancelBtn = document.getElementById("cancelPaySheetBtn");
+      if (cancelBtn) cancelBtn.addEventListener("click", closeMpSheet);
+
+      const saveUnpaidBtn = document.getElementById("saveUnpaidOrderBtn");
+      if (saveUnpaidBtn) {
+        saveUnpaidBtn.addEventListener("click", () => {
+          const newOrder = buildNewOrderObj(ctx, "unpaid");
+          STATE.orders.unshift(newOrder);
+          closeMpSheet();
+          STATE.mpTab = "orders";
+          STATE.mpOrderFilter = "all";
+          setSyncBanner(`新待支付订单 ${newOrder.id} 已同步至后台（金额 ¥${fmtMoney(newOrder.amount)}），客户可随时在“我的订单”继续支付。`);
+          renderAll();
+          showToast("已生成待付款订单，可随时完成支付");
+        });
+      }
+
+      document.getElementById("confirmWxPayBtn").addEventListener("click", () => {
+        if (ctx.type === "new") {
+          const newOrder = buildNewOrderObj(ctx, "pending");
+          STATE.orders.unshift(newOrder);
+          setSyncBanner(`【实时收款】客户 ${newOrder.customer} 微信支付 ¥${fmtMoney(newOrder.amount)}（${newOrder.serviceName}），单号 ${newOrder.id} 已入账并同步至台账！`);
+          closeMpSheet();
+          STATE.mpTab = "orders";
+          STATE.mpOrderFilter = "all";
+          renderAll();
+          showToast("微信支付成功！已 0 秒同步到商家管理后台");
+        } else if (ctx.type === "existing") {
+          ctx.order.status = "pending";
+          ctx.order.wxTradeNo = "4200002491" + Date.now().toString().slice(-14);
+          setSyncBanner(`【实时收款】待付款订单 ${ctx.order.id} 已完成微信支付 ¥${fmtMoney(ctx.order.amount)}，请及时安排服务人员。`);
+          closeMpSheet();
+          renderAll();
+          showToast("支付成功！订单已转为待安排");
+        } else if (ctx.type === "renewal") {
+          ctx.renewal.paid = true;
+          ctx.renewal.paidAt = nowStr();
+          setSyncBanner(`【续费到账】订单 ${ctx.order.id} 客户已确认支付续费/尾款 ¥${fmtMoney(ctx.renewal.amount)}（${ctx.renewal.reason}），财务总览已自动更新！`);
+          closeMpSheet();
+          renderAll();
+          showToast("续费/尾款支付成功！商家后台营收已同步更新");
+        }
+      });
+    }
+
+    function buildNewOrderObj(ctx, status) {
+      const seq = String(STATE.orders.length + 1).padStart(3, "0");
+      return {
+        id: "HJ20261219" + seq,
+        wxTradeNo: status === "unpaid" ? "" : "4200002491" + Date.now().toString().slice(-14),
+        serviceId: ctx.svc.id,
+        serviceName: getDisplayTitle(ctx.svc),
+        pkgName: ctx.pkg.name,
+        unitPrice: ctx.pkg.price,
+        qty: ctx.draft.qty,
+        unit: ctx.pkg.unit,
+        amount: ctx.pkg.price * ctx.draft.qty,
+        serviceDate: ctx.draft.serviceDate || "2026-12-20",
+        address: ctx.draft.address.trim(),
+        customer: ctx.draft.customer.trim(),
+        phone: ctx.draft.phone.trim(),
+        remark: ctx.draft.remark.trim(),
+        status,
+        createdAt: nowStr(),
+        adminNote: status === "unpaid" ? "客户尚未付款" : "新订单，待电话联系确认",
+        renewals: []
+      };
+    }
+
+    function openCustomerServiceSheet(orderId) {
+      openMpSheet(`
+        <div class="wx-pay-header">
+          <div style="font-weight:800;font-size:14.5px;color:#0F172A;">惠家在线客服</div>
+          <button id="closeCsSheet" style="font-size:18px;color:#94A3B8;padding:0 4px;">×</button>
+        </div>
+        <div style="padding:14px 0 6px;font-size:12px;color:#475569;line-height:1.6;">
+          ${orderId ? `<div style="margin-bottom:8px;padding:7px 10px;background:#F0FDF9;border-radius:8px;color:#0F766E;font-weight:600;">正在咨询订单：${escapeHtml(orderId)}</div>` : ""}
+          <div><strong>服务公司：</strong>${escapeHtml(STATE.site.companyName)}</div>
+          <div><strong>咨询热线：</strong><span class="num" style="color:#0F8C7E;font-weight:800;font-size:14px;">${escapeHtml(STATE.site.phone)}</span></div>
+          <div><strong>企业微信：</strong>${escapeHtml(STATE.site.wechatId)}</div>
+          <div><strong>在线时段：</strong>${escapeHtml(STATE.site.serviceHours)}</div>
+        </div>
+        <button class="wx-confirm-btn" id="csDialBtn" style="background:#12A594;">一键拨打客服电话</button>
+        <button class="wx-cancel-btn" id="csCopyWxBtn">复制客服微信号（${escapeHtml(STATE.site.wechatId)}）</button>
+      `);
+      document.getElementById("closeCsSheet").addEventListener("click", closeMpSheet);
+      document.getElementById("csDialBtn").addEventListener("click", () => {
+        closeMpSheet();
+        showToast("已唤起拨号：" + STATE.site.phone);
+      });
+      document.getElementById("csCopyWxBtn").addEventListener("click", () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(STATE.site.wechatId).catch(() => {});
+        closeMpSheet();
+        showToast("已复制客服微信号：" + STATE.site.wechatId);
+      });
+    }
+
+    function openPolicySheet() {
+      openMpSheet(`
+        <div class="wx-pay-header">
+          <div style="font-weight:800;font-size:14px;color:#0F172A;">用户服务协议与隐私保护指引</div>
+          <button id="closePolSheet" style="font-size:18px;color:#94A3B8;padding:0 4px;">×</button>
+        </div>
+        <div style="padding:12px 0;font-size:11.5px;color:#475569;line-height:1.7;">
+          <p style="margin:0 0 8px;">1、本平台由<strong>${escapeHtml(STATE.site.companyName)}</strong>运营，所提供之陪护、居家照料、陪同跑腿、保姆及母婴生活护理均属于非医疗性质居民生活服务，不含临床医疗诊断或治疗。</p>
+          <p style="margin:0 0 8px;">2、您填写的联系人姓名、手机号、服务日期及地址/病区信息仅用于本次预约安排与售后回访，公司严格保密，不向无关第三方泄露。</p>
+          <p style="margin:0;">3、所有线上支付款项直达本公司企业微信支付商户号；如因故未启动服务，可联系客服由后台办理微信原路退款。</p>
+        </div>
+        <button class="wx-confirm-btn" id="okPolSheet" style="background:#12A594;">我已知悉并关闭</button>
+      `);
+      document.getElementById("closePolSheet").addEventListener("click", closeMpSheet);
+      document.getElementById("okPolSheet").addEventListener("click", closeMpSheet);
+    }
+
+    /* ==================== 渲染右侧：PC 商家管理后台 ==================== */
+    function renderAdmin() {
+      document.getElementById("anOrderCount").textContent = STATE.orders.length;
+      document.querySelectorAll(".an-tab").forEach((b) => {
+        b.classList.toggle("active", b.dataset.atab === STATE.adminTab);
+      });
+      const body = document.getElementById("adminBody");
+      if (STATE.adminTab === "overview") renderAdminOverview(body);
+      else if (STATE.adminTab === "orders") renderAdminOrders(body);
+      else if (STATE.adminTab === "services") renderAdminServices(body);
+      else if (STATE.adminTab === "settings") renderAdminSettings(body);
+    }
+
+    function computeStats() {
+      let paidOrders = 0;
+      let gross = 0;
+      let refunded = 0;
+      let pendingArrange = 0;
+      let unpaidRenewals = 0;
+      const bySvc = {};
+      STATE.services.forEach((s) => { bySvc[s.id] = { name: getDisplayTitle(s), amount: 0, count: 0, color: s.ctaBg }; });
+
+      STATE.orders.forEach((o) => {
+        if (o.status === "pending") pendingArrange += 1;
+        unpaidRenewals += (o.renewals || []).filter((r) => !r.paid && o.status !== "refunded").length;
+        const total = getOrderPaidTotal(o);
+        if (o.status === "refunded") {
+          refunded += total;
+        } else if (o.status !== "unpaid") {
+          paidOrders += 1;
+          gross += total;
+          if (bySvc[o.serviceId]) {
+            bySvc[o.serviceId].amount += total;
+            bySvc[o.serviceId].count += 1;
+          }
+        }
+      });
+
+      return {
+        totalOrders: STATE.orders.length,
+        paidOrders,
+        gross,
+        refunded,
+        net: gross,
+        pendingArrange,
+        unpaidRenewals,
+        bySvc: Object.values(bySvc).sort((a, b) => b.amount - a.amount)
+      };
+    }
+
+    function renderAdminOverview(container) {
+      const st = computeStats();
+      const maxSvc = Math.max(1, ...st.bySvc.map((x) => x.amount));
+      const todoOrders = STATE.orders.filter((o) => o.status === "pending" || o.status === "serving").slice(0, 4);
+
+      container.innerHTML = `
+        <div class="sync-banner">
+          <span>🔔 ${escapeHtml(STATE.syncMessage)}</span>
+          <button class="a-btn a-btn-xs a-btn-teal" id="quickExportOverview">导出 Excel 对账表</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">净收款总额（实收）</div>
+            <div class="kpi-val teal num">¥${fmtMoney(st.net)}</div>
+            <div class="kpi-sub">已支付有效单 ${st.paidOrders} 笔 · 直达对公户</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">全部扫码订单</div>
+            <div class="kpi-val num">${st.totalOrders} 笔</div>
+            <div class="kpi-sub">待安排 ${st.pendingArrange} 笔 · 含续费待付 ${st.unpaidRenewals} 笔</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">微信原路退款</div>
+            <div class="kpi-val red num">¥${fmtMoney(st.refunded)}</div>
+            <div class="kpi-sub">退款流水自动同步财务导出表</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">在售服务大类</div>
+            <div class="kpi-val num">${STATE.services.length} 项</div>
+            <div class="kpi-sub">共 ${STATE.services.reduce((n, s) => n + s.packages.filter((p) => p.active).length, 0)} 个明码标价套餐在线</div>
+          </div>
+        </div>
+
+        <div class="panel-grid-2">
+          <div class="panel-card">
+            <div class="panel-head">
+              <span class="panel-title">五大服务营收结构</span>
+              <span style="font-size:11.5px;color:#64748B;">按有效实付金额统计</span>
+            </div>
+            ${st.bySvc.map((row) => `
+              <div class="bar-row">
+                <div class="bar-meta">
+                  <span style="font-weight:700;color:#1E293B;">${escapeHtml(row.name)} <span style="font-weight:500;color:#94A3B8;">(${row.count}单)</span></span>
+                  <span class="num" style="font-weight:700;color:#0F172A;">¥${fmtMoney(row.amount)}</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width:${Math.max(4, Math.round((row.amount / maxSvc) * 100))}%;background:${row.color};"></div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head">
+              <span class="panel-title">待安排与服务中快捷处理</span>
+              <button class="a-btn a-btn-xs a-btn-outline" id="gotoAllOrdersBtn">查看全部订单 →</button>
+            </div>
+            ${todoOrders.length === 0 ? `<div style="color:#94A3B8;font-size:12px;padding:18px 0;text-align:center;">暂无待处理订单</div>` : todoOrders.map((o) => {
+              const sObj = STATUS_MAP[o.status];
+              return `
+                <div style="padding:9px 0;border-bottom:1px solid #F1F5F9;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <div style="min-width:0;">
+                    <div style="font-size:12.5px;font-weight:700;color:#0F172A;">${escapeHtml(o.serviceName)} · ${escapeHtml(o.customer)} <span class="status-pill ${sObj.cls}" style="margin-left:4px;">${sObj.label}</span></div>
+                    <div style="font-size:11px;color:#64748B;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(o.address)} · 实付 ¥${fmtMoney(getOrderPaidTotal(o))}</div>
+                  </div>
+                  <div class="act-group" style="flex-shrink:0;">
+                    ${o.status === "pending" ? `<button class="a-btn a-btn-xs a-btn-teal" data-quick-start="${o.id}">安排服务</button>` : `<button class="a-btn a-btn-xs a-btn-amber" data-quick-renew="${o.id}">发起续费</button>`}
+                  </div>
+                </div>`;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-head">
+            <span class="panel-title">近期实收对账摘要（按日期汇总）</span>
+            <span style="font-size:11.5px;color:#64748B;">天祝县惠家服务有限公司 · 企业对账视图</span>
+          </div>
+          <div class="table-wrap">
+            <table class="a-table">
+              <thead>
+                <tr>
+                  <th>日期</th>
+                  <th>有效单数</th>
+                  <th>实收总额</th>
+                  <th>退款金额</th>
+                  <th>净入账（对公商户号）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="num">2026-12-19（今日）</td>
+                  <td class="num">${STATE.orders.filter((o) => o.createdAt.startsWith("2026-12-19") && o.status !== "unpaid" && o.status !== "refunded").length} 笔</td>
+                  <td class="num" style="font-weight:700;">¥${fmtMoney(STATE.orders.filter((o) => o.createdAt.startsWith("2026-12-19") && o.status !== "unpaid" && o.status !== "refunded").reduce((s, o) => s + getOrderPaidTotal(o), 0))}</td>
+                  <td class="num">¥0.00</td>
+                  <td class="num" style="color:#0F8C7E;font-weight:800;">¥${fmtMoney(STATE.orders.filter((o) => o.createdAt.startsWith("2026-12-19") && o.status !== "unpaid" && o.status !== "refunded").reduce((s, o) => s + getOrderPaidTotal(o), 0))}</td>
+                </tr>
+                <tr>
+                  <td class="num">2026-12-15 至 12-18</td>
+                  <td class="num">${STATE.orders.filter((o) => !o.createdAt.startsWith("2026-12-19") && o.status !== "unpaid" && o.status !== "refunded").length} 笔</td>
+                  <td class="num" style="font-weight:700;">¥${fmtMoney(STATE.orders.filter((o) => !o.createdAt.startsWith("2026-12-19") && o.status !== "unpaid" && o.status !== "refunded").reduce((s, o) => s + getOrderPaidTotal(o), 0))}</td>
+                  <td class="num" style="color:#DC2626;">¥${fmtMoney(st.refunded)}</td>
+                  <td class="num" style="color:#0F8C7E;font-weight:800;">¥${fmtMoney(STATE.orders.filter((o) => !o.createdAt.startsWith("2026-12-19") && o.status !== "unpaid" && o.status !== "refunded").reduce((s, o) => s + getOrderPaidTotal(o), 0))}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("quickExportOverview").addEventListener("click", exportOrdersCsv);
+      document.getElementById("gotoAllOrdersBtn").addEventListener("click", () => {
+        STATE.adminTab = "orders";
+        renderAdmin();
+      });
+      container.querySelectorAll("[data-quick-start]").forEach((b) => {
+        b.addEventListener("click", () => updateOrderStatus(b.dataset.quickStart, "serving"));
+      });
+      container.querySelectorAll("[data-quick-renew]").forEach((b) => {
+        b.addEventListener("click", () => openRenewalModal(b.dataset.quickRenew));
+      });
+    }
+
+    function getFilteredAdminOrders() {
+      const kw = STATE.adminOrderSearch.trim().toLowerCase();
+      return STATE.orders.filter((o) => {
+        if (STATE.adminOrderFilterStatus !== "all" && o.status !== STATE.adminOrderFilterStatus) return false;
+        if (STATE.adminOrderFilterSvc !== "all" && o.serviceId !== STATE.adminOrderFilterSvc) return false;
+        if (kw) {
+          const hay = `${o.id} ${o.customer} ${o.phone} ${o.address} ${o.serviceName} ${o.pkgName}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderAdminOrders(container) {
+      const rows = getFilteredAdminOrders();
+      container.innerHTML = `
+        <div class="sync-banner">
+          <span>📋 支持按状态/服务筛选、更新履约进度、对原订单发起续费/尾款支付单、微信一键原路退款及导出 Excel 对账表。</span>
+        </div>
+
+        <div class="panel-card">
+          <div class="filter-bar">
+            <input type="text" class="a-input" id="aSearchInput" placeholder="搜索单号 / 联系人 / 手机号 / 床号地址" value="${escapeHtml(STATE.adminOrderSearch)}" style="min-width:220px;flex:1;" />
+            <select class="a-select" id="aSvcSelect">
+              <option value="all">全部服务类型</option>
+              ${STATE.services.map((s) => `<option value="${s.id}" ${STATE.adminOrderFilterSvc === s.id ? "selected" : ""}>${escapeHtml(getDisplayTitle(s))}</option>`).join("")}
+            </select>
+            <select class="a-select" id="aStatusSelect">
+              <option value="all" ${STATE.adminOrderFilterStatus === "all" ? "selected" : ""}>全部状态</option>
+              <option value="unpaid" ${STATE.adminOrderFilterStatus === "unpaid" ? "selected" : ""}>待支付</option>
+              <option value="pending" ${STATE.adminOrderFilterStatus === "pending" ? "selected" : ""}>待安排</option>
+              <option value="serving" ${STATE.adminOrderFilterStatus === "serving" ? "selected" : ""}>服务中</option>
+              <option value="done" ${STATE.adminOrderFilterStatus === "done" ? "selected" : ""}>已完成</option>
+              <option value="refunded" ${STATE.adminOrderFilterStatus === "refunded" ? "selected" : ""}>已退款</option>
+            </select>
+            <button class="a-btn a-btn-teal" id="exportCsvBtn">⬇ 导出 Excel 对账表</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="a-table">
+              <thead>
+                <tr>
+                  <th>订单编号 / 时间</th>
+                  <th>服务项目与套餐</th>
+                  <th>客户与服务地点</th>
+                  <th>金额与续费</th>
+                  <th>状态</th>
+                  <th>后台操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.length === 0 ? `<tr><td colspan="6" style="text-align:center;color:#94A3B8;padding:30px;">没有匹配的订单记录</td></tr>` : rows.map((o) => {
+                  const st = STATUS_MAP[o.status];
+                  const paidTotal = getOrderPaidTotal(o);
+                  const pendingRen = (o.renewals || []).filter((r) => !r.paid && o.status !== "refunded");
+                  const paidRen = (o.renewals || []).filter((r) => r.paid);
+                  return `
+                    <tr>
+                      <td>
+                        <div class="num" style="font-weight:700;color:#0F172A;">${escapeHtml(o.id)}</div>
+                        <div class="num" style="font-size:11px;color:#94A3B8;">${escapeHtml(o.createdAt)}</div>
+                        ${o.wxTradeNo ? `<div class="num" style="font-size:10px;color:#94A3B8;">微信流水:${escapeHtml(o.wxTradeNo.slice(-8))}</div>` : ""}
+                      </td>
+                      <td>
+                        <div style="font-weight:700;">${escapeHtml(o.serviceName)}</div>
+                        <div style="font-size:11.5px;color:#475569;">${escapeHtml(o.pkgName)} ×${o.qty}${escapeHtml(o.unit)}</div>
+                        <div style="font-size:11px;color:#64748B;">预约：${escapeHtml(o.serviceDate)}</div>
+                      </td>
+                      <td style="max-width:200px;">
+                        <div style="font-weight:700;">${escapeHtml(o.customer)} <span class="num" style="font-weight:500;color:#475569;">${escapeHtml(o.phone)}</span></div>
+                        <div style="font-size:11px;color:#475569;margin-top:2px;">${escapeHtml(o.address)}</div>
+                        ${o.remark ? `<div style="font-size:10.5px;color:#94A3B8;">备注：${escapeHtml(o.remark)}</div>` : ""}
+                      </td>
+                      <td>
+                        <div class="num" style="font-weight:800;font-size:13.5px;color:${o.status === "refunded" ? "#94A3B8" : "#0F8C7E"};">¥${fmtMoney(o.status === "unpaid" ? o.amount : paidTotal)}</div>
+                        ${paidRen.length ? `<div style="font-size:10.5px;color:#047857;">含已付续费 ${paidRen.length} 笔</div>` : ""}
+                        ${pendingRen.length ? `<div style="font-size:10.5px;color:#D97706;font-weight:700;">待付续费 ¥${fmtMoney(pendingRen.reduce((s, r) => s + r.amount, 0))}</div>` : ""}
+                      </td>
+                      <td>
+                        <span class="status-pill ${st.cls}">${st.label}</span>
+                        ${o.adminNote ? `<div style="font-size:10.5px;color:#64748B;margin-top:4px;max-width:120px;">${escapeHtml(o.adminNote)}</div>` : ""}
+                      </td>
+                      <td>
+                        <div class="act-group">
+                          ${o.status === "pending" ? `<button class="a-btn a-btn-xs a-btn-teal" data-act-status="${o.id}|serving">开始服务</button>` : ""}
+                          ${o.status === "serving" ? `<button class="a-btn a-btn-xs a-btn-teal" data-act-status="${o.id}|done">标记完成</button>` : ""}
+                          ${(o.status === "pending" || o.status === "serving") ? `<button class="a-btn a-btn-xs a-btn-amber" data-act-renew="${o.id}">发起续费/尾款</button>` : ""}
+                          ${(o.status === "pending" || o.status === "serving") ? `<button class="a-btn a-btn-xs a-btn-red" data-act-refund="${o.id}">原路退款</button>` : ""}
+                          ${o.status === "unpaid" ? `<span style="font-size:11px;color:#94A3B8;">等待客户支付</span>` : ""}
+                          ${(o.status === "done" || o.status === "refunded") ? `<span style="font-size:11px;color:#94A3B8;">已归档可导出</span>` : ""}
+                        </div>
+                      </td>
+                    </tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("aSearchInput").addEventListener("input", (e) => {
+        STATE.adminOrderSearch = e.target.value;
+        renderAdminOrders(container);
+      });
+      document.getElementById("aSvcSelect").addEventListener("change", (e) => {
+        STATE.adminOrderFilterSvc = e.target.value;
+        renderAdminOrders(container);
+      });
+      document.getElementById("aStatusSelect").addEventListener("change", (e) => {
+        STATE.adminOrderFilterStatus = e.target.value;
+        renderAdminOrders(container);
+      });
+      document.getElementById("exportCsvBtn").addEventListener("click", exportOrdersCsv);
+      container.querySelectorAll("[data-act-status]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const [oid, st] = b.dataset.actStatus.split("|");
+          updateOrderStatus(oid, st);
+        });
+      });
+      container.querySelectorAll("[data-act-renew]").forEach((b) => {
+        b.addEventListener("click", () => openRenewalModal(b.dataset.actRenew));
+      });
+      container.querySelectorAll("[data-act-refund]").forEach((b) => {
+        b.addEventListener("click", () => openRefundModal(b.dataset.actRefund));
+      });
+    }
+
+    function renderAdminServices(container) {
+      container.innerHTML = `
+        <div class="sync-banner">
+          <span>💰 修改任意服务套餐价格、文案或上下架状态后点击保存，左侧手机扫码客户端 0 秒实时同步，无需重新发版！</span>
+        </div>
+        <div class="svc-admin-grid">
+          ${STATE.services.map((svc) => `
+            <div class="svc-admin-card">
+              <div class="svc-admin-head">
+                <div>
+                  <span style="font-size:14px;font-weight:800;color:#0F172A;">${escapeHtml(getDisplayTitle(svc))}</span>
+                  <span style="font-size:11.5px;color:#64748B;margin-left:6px;">${escapeHtml(svc.sub)}</span>
+                </div>
+                <button class="a-btn a-btn-xs a-btn-outline" data-add-pkg="${svc.id}">+ 新增套餐</button>
+              </div>
+              ${svc.packages.map((p) => `
+                <div class="pkg-edit-row">
+                  <input type="text" class="a-input" data-pkg-name="${svc.id}|${p.id}" value="${escapeHtml(p.name)}" />
+                  <input type="number" class="a-input num" min="1" data-pkg-price="${svc.id}|${p.id}" value="${p.price}" />
+                  <input type="text" class="a-input" data-pkg-unit="${svc.id}|${p.id}" value="${escapeHtml(p.unit)}" style="text-align:center;" />
+                  <button class="a-btn a-btn-xs ${p.active ? "a-btn-teal" : "a-btn-outline"}" data-toggle-pkg="${svc.id}|${p.id}">${p.active ? "已上架" : "已下架"}</button>
+                </div>
+              `).join("")}
+              <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+                <button class="a-btn a-btn-xs a-btn-teal" data-save-svc="${svc.id}">保存价格并同步客户端</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+      container.querySelectorAll("[data-toggle-pkg]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const [sid, pid] = b.dataset.togglePkg.split("|");
+          const svc = STATE.services.find((s) => s.id === sid);
+          const pkg = svc && svc.packages.find((p) => p.id === pid);
+          if (pkg) {
+            pkg.active = !pkg.active;
+            setSyncBanner(`套餐“${pkg.name}”已${pkg.active ? "上架" : "下架"}，左侧客户端实时生效。`);
+            renderAll();
+            showToast(`已${pkg.active ? "上架" : "下架"}：${pkg.name}`);
+          }
+        });
+      });
+
+      container.querySelectorAll("[data-save-svc]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const sid = b.dataset.saveSvc;
+          const svc = STATE.services.find((s) => s.id === sid);
+          if (!svc) return;
+          svc.packages.forEach((p) => {
+            const nameEl = container.querySelector(`[data-pkg-name="${sid}|${p.id}"]`);
+            const priceEl = container.querySelector(`[data-pkg-price="${sid}|${p.id}"]`);
+            const unitEl = container.querySelector(`[data-pkg-unit="${sid}|${p.id}"]`);
+            if (nameEl && nameEl.value.trim()) p.name = nameEl.value.trim();
+            if (priceEl && Number(priceEl.value) > 0) p.price = Math.round(Number(priceEl.value));
+            if (unitEl && unitEl.value.trim()) p.unit = unitEl.value.trim();
+          });
+          setSyncBanner(`【实时改价】“${getDisplayTitle(svc)}”套餐定价已保存并同步至客户端（历史已支付订单金额不受影响）。`);
+          renderAll();
+          showToast(`已保存“${getDisplayTitle(svc)}”最新价格，左侧客户端已同步`);
+        });
+      });
+
+      container.querySelectorAll("[data-add-pkg]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const svc = STATE.services.find((s) => s.id === b.dataset.addPkg);
+          if (!svc) return;
+          svc.packages.push({
+            id: "pkg_" + Date.now().toString().slice(-4),
+            name: `${getDisplayTitle(svc)}定制加项套餐`,
+            desc: "后台自助新增服务套餐，明码标价",
+            price: 220,
+            unit: "次",
+            active: true
+          });
+          renderAll();
+          showToast("已新增套餐，可编辑名称价格并保存");
+        });
+      });
+    }
+
+    function renderAdminSettings(container) {
+      container.innerHTML = `
+        <div class="sync-banner">
+          <span>⚙️ 在此处修改首页标语、“关于我们”企业介绍与客服联系方式，保存后客户端首页及客服弹窗实时生效。</span>
+        </div>
+        <div class="panel-card">
+          <div class="panel-head">
+            <span class="panel-title">基础品牌与客服配置</span>
+            <button class="a-btn a-btn-xs a-btn-outline" id="settingsQrBtn">生成床头/门店扫码牌</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+              <label class="form-label">客户端顶部名称</label>
+              <input class="a-input" style="width:100%;" id="cfgAppName" value="${escapeHtml(STATE.site.appName)}" />
+            </div>
+            <div>
+              <label class="form-label">公司全称（展示于支付页及关于我们）</label>
+              <input class="a-input" style="width:100%;" id="cfgCompany" value="${escapeHtml(STATE.site.companyName)}" />
+            </div>
+            <div>
+              <label class="form-label">在线客服电话（悬浮按钮一键拨打）</label>
+              <input class="a-input num" style="width:100%;" id="cfgPhone" value="${escapeHtml(STATE.site.phone)}" />
+            </div>
+            <div>
+              <label class="form-label">客服微信号</label>
+              <input class="a-input" style="width:100%;" id="cfgWechat" value="${escapeHtml(STATE.site.wechatId)}" />
+            </div>
+            <div>
+              <label class="form-label">顶部 4 项保障标语（空格分隔）</label>
+              <input class="a-input" style="width:100%;" id="cfgTrust" value="${escapeHtml(STATE.site.trustBadges.join(" "))}" />
+            </div>
+            <div>
+              <label class="form-label">客服服务时段说明</label>
+              <input class="a-input" style="width:100%;" id="cfgHours" value="${escapeHtml(STATE.site.serviceHours)}" />
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <label class="form-label">“关于我们”企业简介</label>
+            <textarea class="form-textarea" id="cfgIntro" style="height:78px;background:#fff;">${escapeHtml(STATE.site.aboutIntro)}</textarea>
+          </div>
+          <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px;">
+            <button class="a-btn a-btn-teal" id="saveSettingsBtn">保存配置并同步客户端</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("settingsQrBtn").addEventListener("click", openQrPosterModal);
+      document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+        STATE.site.appName = document.getElementById("cfgAppName").value.trim() || "惠家陪护服务";
+        STATE.site.companyName = document.getElementById("cfgCompany").value.trim() || STATE.site.companyName;
+        STATE.site.phone = document.getElementById("cfgPhone").value.trim() || STATE.site.phone;
+        STATE.site.wechatId = document.getElementById("cfgWechat").value.trim() || STATE.site.wechatId;
+        STATE.site.serviceHours = document.getElementById("cfgHours").value.trim() || STATE.site.serviceHours;
+        STATE.site.aboutIntro = document.getElementById("cfgIntro").value.trim() || STATE.site.aboutIntro;
+        const badges = document.getElementById("cfgTrust").value.trim().split(/\s+/).filter(Boolean);
+        if (badges.length >= 4) STATE.site.trustBadges = badges.slice(0, 4);
+        setSyncBanner("页面配置与客服联系方式已保存，左侧客户端首页、“关于我们”及在线客服弹窗已实时更新！");
+        renderAll();
+        showToast("配置已保存并实时同步到手机端");
+      });
+    }
+
+    /* ==================== 后台核心业务动作（状态流转 / 续费单 / 原路退款 / CSV导出 / 扫码牌） ==================== */
+    function updateOrderStatus(orderId, newStatus) {
+      const order = STATE.orders.find((o) => o.id === orderId);
+      if (!order) return;
+      order.status = newStatus;
+      order.adminNote = newStatus === "serving" ? "后台已安排人员对接，服务进行中" : "服务已履约完毕并归档";
+      setSyncBanner(`订单 ${order.id} 状态已更新为“${STATUS_MAP[newStatus].label}”，客户端“我的订单”已 0 秒同步！`);
+      renderAll();
+      showToast(`订单 ${order.id} 已更新为：${STATUS_MAP[newStatus].label}`);
+    }
+
+    function openAdminModal(html) {
+      document.getElementById("adminModalBox").innerHTML = html;
+      document.getElementById("adminModalMask").classList.add("open");
+    }
+    function closeAdminModal() {
+      document.getElementById("adminModalMask").classList.remove("open");
+    }
+
+    function openRenewalModal(orderId) {
+      const order = STATE.orders.find((o) => o.id === orderId);
+      if (!order) return;
+      openAdminModal(`
+        <h3 class="modal-title">向客户发起续费 / 尾款支付单</h3>
+        <div style="font-size:12px;color:#475569;background:#F8FAFC;padding:10px;border-radius:10px;margin-bottom:12px;">
+          <div><strong>关联订单：</strong>${escapeHtml(order.id)}（${escapeHtml(order.serviceName)} · ${escapeHtml(order.customer)}）</div>
+          <div style="margin-top:2px;"><strong>合规防风控说明：</strong>由商家后台针对原订单生成明确金额账单，客户在手机端核对后调起微信支付，规避前端任意输入金额导致的微信支付风控。</div>
+        </div>
+        <div class="form-field">
+          <label class="form-label">续费 / 尾款事由说明<span class="req">*</span></label>
+          <input type="text" class="a-input" style="width:100%;" id="rnReason" value="${escapeHtml(order.serviceName)}续费加 2 ${escapeHtml(order.unit)}" />
+        </div>
+        <div class="form-field">
+          <label class="form-label">应收金额（元）<span class="req">*</span></label>
+          <input type="number" class="a-input num" style="width:100%;" id="rnAmount" min="1" value="${order.unitPrice * 2}" />
+        </div>
+        <div class="modal-foot">
+          <button class="a-btn a-btn-outline" id="cancelRnBtn">取消</button>
+          <button class="a-btn a-btn-teal" id="confirmRnBtn">发送至客户手机订单页</button>
+        </div>
+      `);
+      document.getElementById("cancelRnBtn").addEventListener("click", closeAdminModal);
+      document.getElementById("confirmRnBtn").addEventListener("click", () => {
+        const reason = document.getElementById("rnReason").value.trim();
+        const amount = Math.round(Number(document.getElementById("rnAmount").value));
+        if (!reason || !(amount > 0)) {
+          showToast("请填写续费说明及大于 0 的金额");
+          return;
+        }
+        order.renewals = order.renewals || [];
+        order.renewals.push({
+          id: "RN" + Date.now().toString().slice(-6),
+          reason,
+          amount,
+          paid: false,
+          createdAt: nowStr()
+        });
+        closeAdminModal();
+        STATE.mpTab = "orders";
+        STATE.mpOrderFilter = "all";
+        setSyncBanner(`【续费单已推送】已对订单 ${order.id} 发起续费/尾款 ¥${fmtMoney(amount)}，左侧客户端“我的订单”已亮起待支付提示！`);
+        renderAll();
+        showToast("已推送续费账单到左侧手机客户端，可立即测试支付");
+      });
+    }
+
+    function openRefundModal(orderId) {
+      const order = STATE.orders.find((o) => o.id === orderId);
+      if (!order) return;
+      const refundTotal = getOrderPaidTotal(order);
+      openAdminModal(`
+        <h3 class="modal-title">确认调用微信接口原路退款</h3>
+        <div style="font-size:12px;color:#475569;background:#FEF2F2;border:1px solid #FECACA;padding:10px;border-radius:10px;margin-bottom:12px;">
+          <div><strong>退款单号：</strong>${escapeHtml(order.id)}（${escapeHtml(order.customer)}）</div>
+          <div style="margin-top:3px;"><strong>原路退回金额：</strong><span class="num" style="color:#DC2626;font-weight:800;font-size:15px;">¥${fmtMoney(refundTotal)}</span></div>
+        </div>
+        <div class="form-field">
+          <label class="form-label">退款原因记录</label>
+          <input type="text" class="a-input" style="width:100%;" id="rfReason" value="客户行程调整，协商一致微信原路全额退回" />
+        </div>
+        <div class="modal-foot">
+          <button class="a-btn a-btn-outline" id="cancelRfBtn">取消</button>
+          <button class="a-btn a-btn-red" id="confirmRfBtn">确认原路退款 ¥${fmtMoney(refundTotal)}</button>
+        </div>
+      `);
+      document.getElementById("cancelRfBtn").addEventListener("click", closeAdminModal);
+      document.getElementById("confirmRfBtn").addEventListener("click", () => {
+        order.status = "refunded";
+        order.refundReason = document.getElementById("rfReason").value.trim() || "商家后台审核通过，微信原路退回";
+        order.adminNote = "已执行微信原路退款";
+        closeAdminModal();
+        setSyncBanner(`【原路退款完成】订单 ${order.id} 已原路退回 ¥${fmtMoney(refundTotal)}，财务汇总与左侧客户端状态已实时同步。`);
+        renderAll();
+        showToast(`订单 ${order.id} 原路退款成功`);
+      });
+    }
+
+    function openQrPosterModal() {
+      openAdminModal(`
+        <div style="text-align:center;">
+          <div style="background:linear-gradient(135deg,#12A594 0%,#0D8577 100%);color:#fff;border-radius:14px;padding:18px 14px;">
+            <div style="font-size:11px;opacity:0.9;">扫码下单 · 微信安全支付 · 正规企业保障</div>
+            <div style="font-size:18px;font-weight:800;margin-top:4px;">${escapeHtml(STATE.site.companyName)}</div>
+            <div style="font-size:11.5px;margin-top:4px;opacity:0.95;">住院陪护 · 居家陪护 · 就医陪诊 · 居家保姆 · 月嫂服务</div>
+            <div style="width:152px;height:152px;margin:14px auto 10px;background:#fff;border-radius:12px;padding:10px;display:flex;align-items:center;justify-content:center;">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 35 35" width="132" height="132" shape-rendering="crispEdges"><rect width="35" height="35" fill="#FFFFFF"/><rect x="1" y="1" width="1" height="1" fill="#0B3532"/><rect x="2" y="1" width="1" height="1" fill="#0B3532"/><rect x="3" y="1" width="1" height="1" fill="#0B3532"/><rect x="4" y="1" width="1" height="1" fill="#0B3532"/><rect x="5" y="1" width="1" height="1" fill="#0B3532"/><rect x="6" y="1" width="1" height="1" fill="#0B3532"/><rect x="7" y="1" width="1" height="1" fill="#0B3532"/><rect x="10" y="1" width="1" height="1" fill="#0B3532"/><rect x="11" y="1" width="1" height="1" fill="#0B3532"/><rect x="15" y="1" width="1" height="1" fill="#0B3532"/><rect x="16" y="1" width="1" height="1" fill="#0B3532"/><rect x="20" y="1" width="1" height="1" fill="#0B3532"/><rect x="21" y="1" width="1" height="1" fill="#0B3532"/><rect x="23" y="1" width="1" height="1" fill="#0B3532"/><rect x="24" y="1" width="1" height="1" fill="#0B3532"/><rect x="27" y="1" width="1" height="1" fill="#0B3532"/><rect x="28" y="1" width="1" height="1" fill="#0B3532"/><rect x="29" y="1" width="1" height="1" fill="#0B3532"/><rect x="30" y="1" width="1" height="1" fill="#0B3532"/><rect x="31" y="1" width="1" height="1" fill="#0B3532"/><rect x="32" y="1" width="1" height="1" fill="#0B3532"/><rect x="33" y="1" width="1" height="1" fill="#0B3532"/><rect x="1" y="2" width="1" height="1" fill="#0B3532"/><rect x="7" y="2" width="1" height="1" fill="#0B3532"/><rect x="10" y="2" width="1" height="1" fill="#0B3532"/><rect x="13" y="2" width="1" height="1" fill="#0B3532"/><rect x="16" y="2" width="1" height="1" fill="#0B3532"/><rect x="18" y="2" width="1" height="1" fill="#0B3532"/><rect x="21" y="2" width="1" height="1" fill="#0B3532"/><rect x="22" y="2" width="1" height="1" fill="#0B3532"/><rect x="24" y="2" width="1" height="1" fill="#0B3532"/><rect x="25" y="2" width="1" height="1" fill="#0B3532"/><rect x="27" y="2" width="1" height="1" fill="#0B3532"/><rect x="33" y="2" width="1" height="1" fill="#0B3532"/><rect x="1" y="3" width="1" height="1" fill="#0B3532"/><rect x="3" y="3" width="1" height="1" fill="#0B3532"/><rect x="4" y="3" width="1" height="1" fill="#0B3532"/><rect x="5" y="3" width="1" height="1" fill="#0B3532"/><rect x="7" y="3" width="1" height="1" fill="#0B3532"/><rect x="10" y="3" width="1" height="1" fill="#0B3532"/><rect x="11" y="3" width="1" height="1" fill="#0B3532"/><rect x="15" y="3" width="1" height="1" fill="#0B3532"/><rect x="18" y="3" width="1" height="1" fill="#0B3532"/><rect x="20" y="3" width="1" height="1" fill="#0B3532"/><rect x="21" y="3" width="1" height="1" fill="#0B3532"/><rect x="27" y="3" width="1" height="1" fill="#0B3532"/><rect x="29" y="3" width="1" height="1" fill="#0B3532"/><rect x="30" y="3" width="1" height="1" fill="#0B3532"/><rect x="31" y="3" width="1" height="1" fill="#0B3532"/><rect x="33" y="3" width="1" height="1" fill="#0B3532"/><rect x="1" y="4" width="1" height="1" fill="#0B3532"/><rect x="3" y="4" width="1" height="1" fill="#0B3532"/><rect x="4" y="4" width="1" height="1" fill="#0B3532"/><rect x="5" y="4" width="1" height="1" fill="#0B3532"/><rect x="7" y="4" width="1" height="1" fill="#0B3532"/><rect x="11" y="4" width="1" height="1" fill="#0B3532"/><rect x="12" y="4" width="1" height="1" fill="#0B3532"/><rect x="14" y="4" width="1" height="1" fill="#0B3532"/><rect x="16" y="4" width="1" height="1" fill="#0B3532"/><rect x="18" y="4" width="1" height="1" fill="#0B3532"/><rect x="20" y="4" width="1" height="1" fill="#0B3532"/><rect x="27" y="4" width="1" height="1" fill="#0B3532"/><rect x="29" y="4" width="1" height="1" fill="#0B3532"/><rect x="30" y="4" width="1" height="1" fill="#0B3532"/><rect x="31" y="4" width="1" height="1" fill="#0B3532"/><rect x="33" y="4" width="1" height="1" fill="#0B3532"/><rect x="1" y="5" width="1" height="1" fill="#0B3532"/><rect x="3" y="5" width="1" height="1" fill="#0B3532"/><rect x="4" y="5" width="1" height="1" fill="#0B3532"/><rect x="5" y="5" width="1" height="1" fill="#0B3532"/><rect x="7" y="5" width="1" height="1" fill="#0B3532"/><rect x="12" y="5" width="1" height="1" fill="#0B3532"/><rect x="14" y="5" width="1" height="1" fill="#0B3532"/><rect x="17" y="5" width="1" height="1" fill="#0B3532"/><rect x="20" y="5" width="1" height="1" fill="#0B3532"/><rect x="22" y="5" width="1" height="1" fill="#0B3532"/><rect x="24" y="5" width="1" height="1" fill="#0B3532"/><rect x="27" y="5" width="1" height="1" fill="#0B3532"/><rect x="29" y="5" width="1" height="1" fill="#0B3532"/><rect x="30" y="5" width="1" height="1" fill="#0B3532"/><rect x="31" y="5" width="1" height="1" fill="#0B3532"/><rect x="33" y="5" width="1" height="1" fill="#0B3532"/><rect x="1" y="6" width="1" height="1" fill="#0B3532"/><rect x="7" y="6" width="1" height="1" fill="#0B3532"/><rect x="9" y="6" width="1" height="1" fill="#0B3532"/><rect x="13" y="6" width="1" height="1" fill="#0B3532"/><rect x="15" y="6" width="1" height="1" fill="#0B3532"/><rect x="18" y="6" width="1" height="1" fill="#0B3532"/><rect x="21" y="6" width="1" height="1" fill="#0B3532"/><rect x="23" y="6" width="1" height="1" fill="#0B3532"/><rect x="27" y="6" width="1" height="1" fill="#0B3532"/><rect x="33" y="6" width="1" height="1" fill="#0B3532"/><rect x="1" y="7" width="1" height="1" fill="#0B3532"/><rect x="2" y="7" width="1" height="1" fill="#0B3532"/><rect x="3" y="7" width="1" height="1" fill="#0B3532"/><rect x="4" y="7" width="1" height="1" fill="#0B3532"/><rect x="5" y="7" width="1" height="1" fill="#0B3532"/><rect x="6" y="7" width="1" height="1" fill="#0B3532"/><rect x="7" y="7" width="1" height="1" fill="#0B3532"/><rect x="9" y="7" width="1" height="1" fill="#0B3532"/><rect x="11" y="7" width="1" height="1" fill="#0B3532"/><rect x="13" y="7" width="1" height="1" fill="#0B3532"/><rect x="15" y="7" width="1" height="1" fill="#0B3532"/><rect x="17" y="7" width="1" height="1" fill="#0B3532"/><rect x="19" y="7" width="1" height="1" fill="#0B3532"/><rect x="21" y="7" width="1" height="1" fill="#0B3532"/><rect x="23" y="7" width="1" height="1" fill="#0B3532"/><rect x="25" y="7" width="1" height="1" fill="#0B3532"/><rect x="27" y="7" width="1" height="1" fill="#0B3532"/><rect x="28" y="7" width="1" height="1" fill="#0B3532"/><rect x="29" y="7" width="1" height="1" fill="#0B3532"/><rect x="30" y="7" width="1" height="1" fill="#0B3532"/><rect x="31" y="7" width="1" height="1" fill="#0B3532"/><rect x="32" y="7" width="1" height="1" fill="#0B3532"/><rect x="33" y="7" width="1" height="1" fill="#0B3532"/><rect x="12" y="8" width="1" height="1" fill="#0B3532"/><rect x="13" y="8" width="1" height="1" fill="#0B3532"/><rect x="18" y="8" width="1" height="1" fill="#0B3532"/><rect x="20" y="8" width="1" height="1" fill="#0B3532"/><rect x="21" y="8" width="1" height="1" fill="#0B3532"/><rect x="22" y="8" width="1" height="1" fill="#0B3532"/><rect x="23" y="8" width="1" height="1" fill="#0B3532"/><rect x="1" y="9" width="1" height="1" fill="#0B3532"/><rect x="4" y="9" width="1" height="1" fill="#0B3532"/><rect x="6" y="9" width="1" height="1" fill="#0B3532"/><rect x="7" y="9" width="1" height="1" fill="#0B3532"/><rect x="9" y="9" width="1" height="1" fill="#0B3532"/><rect x="14" y="9" width="1" height="1" fill="#0B3532"/><rect x="16" y="9" width="1" height="1" fill="#0B3532"/><rect x="19" y="9" width="1" height="1" fill="#0B3532"/><rect x="20" y="9" width="1" height="1" fill="#0B3532"/><rect x="21" y="9" width="1" height="1" fill="#0B3532"/><rect x="22" y="9" width="1" height="1" fill="#0B3532"/><rect x="24" y="9" width="1" height="1" fill="#0B3532"/><rect x="25" y="9" width="1" height="1" fill="#0B3532"/><rect x="26" y="9" width="1" height="1" fill="#0B3532"/><rect x="28" y="9" width="1" height="1" fill="#0B3532"/><rect x="2" y="10" width="1" height="1" fill="#0B3532"/><rect x="5" y="10" width="1" height="1" fill="#0B3532"/><rect x="6" y="10" width="1" height="1" fill="#0B3532"/><rect x="8" y="10" width="1" height="1" fill="#0B3532"/><rect x="11" y="10" width="1" height="1" fill="#0B3532"/><rect x="12" y="10" width="1" height="1" fill="#0B3532"/><rect x="13" y="10" width="1" height="1" fill="#0B3532"/><rect x="17" y="10" width="1" height="1" fill="#0B3532"/><rect x="19" y="10" width="1" height="1" fill="#0B3532"/><rect x="25" y="10" width="1" height="1" fill="#0B3532"/><rect x="26" y="10" width="1" height="1" fill="#0B3532"/><rect x="27" y="10" width="1" height="1" fill="#0B3532"/><rect x="28" y="10" width="1" height="1" fill="#0B3532"/><rect x="32" y="10" width="1" height="1" fill="#0B3532"/><rect x="33" y="10" width="1" height="1" fill="#0B3532"/><rect x="1" y="11" width="1" height="1" fill="#0B3532"/><rect x="2" y="11" width="1" height="1" fill="#0B3532"/><rect x="3" y="11" width="1" height="1" fill="#0B3532"/><rect x="6" y="11" width="1" height="1" fill="#0B3532"/><rect x="7" y="11" width="1" height="1" fill="#0B3532"/><rect x="8" y="11" width="1" height="1" fill="#0B3532"/><rect x="10" y="11" width="1" height="1" fill="#0B3532"/><rect x="11" y="11" width="1" height="1" fill="#0B3532"/><rect x="12" y="11" width="1" height="1" fill="#0B3532"/><rect x="13" y="11" width="1" height="1" fill="#0B3532"/><rect x="18" y="11" width="1" height="1" fill="#0B3532"/><rect x="20" y="11" width="1" height="1" fill="#0B3532"/><rect x="21" y="11" width="1" height="1" fill="#0B3532"/><rect x="23" y="11" width="1" height="1" fill="#0B3532"/><rect x="26" y="11" width="1" height="1" fill="#0B3532"/><rect x="28" y="11" width="1" height="1" fill="#0B3532"/><rect x="29" y="11" width="1" height="1" fill="#0B3532"/><rect x="31" y="11" width="1" height="1" fill="#0B3532"/><rect x="32" y="11" width="1" height="1" fill="#0B3532"/><rect x="33" y="11" width="1" height="1" fill="#0B3532"/><rect x="1" y="12" width="1" height="1" fill="#0B3532"/><rect x="4" y="12" width="1" height="1" fill="#0B3532"/><rect x="10" y="12" width="1" height="1" fill="#0B3532"/><rect x="15" y="12" width="1" height="1" fill="#0B3532"/><rect x="16" y="12" width="1" height="1" fill="#0B3532"/><rect x="18" y="12" width="1" height="1" fill="#0B3532"/><rect x="20" y="12" width="1" height="1" fill="#0B3532"/><rect x="21" y="12" width="1" height="1" fill="#0B3532"/><rect x="22" y="12" width="1" height="1" fill="#0B3532"/><rect x="23" y="12" width="1" height="1" fill="#0B3532"/><rect x="25" y="12" width="1" height="1" fill="#0B3532"/><rect x="27" y="12" width="1" height="1" fill="#0B3532"/><rect x="29" y="12" width="1" height="1" fill="#0B3532"/><rect x="30" y="12" width="1" height="1" fill="#0B3532"/><rect x="1" y="13" width="1" height="1" fill="#0B3532"/><rect x="3" y="13" width="1" height="1" fill="#0B3532"/><rect x="6" y="13" width="1" height="1" fill="#0B3532"/><rect x="7" y="13" width="1" height="1" fill="#0B3532"/><rect x="8" y="13" width="1" height="1" fill="#0B3532"/><rect x="9" y="13" width="1" height="1" fill="#0B3532"/><rect x="10" y="13" width="1" height="1" fill="#0B3532"/><rect x="11" y="13" width="1" height="1" fill="#0B3532"/><rect x="12" y="13" width="1" height="1" fill="#0B3532"/><rect x="16" y="13" width="1" height="1" fill="#0B3532"/><rect x="21" y="13" width="1" height="1" fill="#0B3532"/><rect x="22" y="13" width="1" height="1" fill="#0B3532"/><rect x="24" y="13" width="1" height="1" fill="#0B3532"/><rect x="26" y="13" width="1" height="1" fill="#0B3532"/><rect x="27" y="13" width="1" height="1" fill="#0B3532"/><rect x="30" y="13" width="1" height="1" fill="#0B3532"/><rect x="32" y="13" width="1" height="1" fill="#0B3532"/><rect x="1" y="14" width="1" height="1" fill="#0B3532"/><rect x="2" y="14" width="1" height="1" fill="#0B3532"/><rect x="4" y="14" width="1" height="1" fill="#0B3532"/><rect x="8" y="14" width="1" height="1" fill="#0B3532"/><rect x="10" y="14" width="1" height="1" fill="#0B3532"/><rect x="13" y="14" width="1" height="1" fill="#0B3532"/><rect x="14" y="14" width="1" height="1" fill="#0B3532"/><rect x="16" y="14" width="1" height="1" fill="#0B3532"/><rect x="17" y="14" width="1" height="1" fill="#0B3532"/><rect x="18" y="14" width="1" height="1" fill="#0B3532"/><rect x="22" y="14" width="1" height="1" fill="#0B3532"/><rect x="23" y="14" width="1" height="1" fill="#0B3532"/><rect x="25" y="14" width="1" height="1" fill="#0B3532"/><rect x="27" y="14" width="1" height="1" fill="#0B3532"/><rect x="29" y="14" width="1" height="1" fill="#0B3532"/><rect x="31" y="14" width="1" height="1" fill="#0B3532"/><rect x="32" y="14" width="1" height="1" fill="#0B3532"/><rect x="33" y="14" width="1" height="1" fill="#0B3532"/><rect x="4" y="15" width="1" height="1" fill="#0B3532"/><rect x="5" y="15" width="1" height="1" fill="#0B3532"/><rect x="6" y="15" width="1" height="1" fill="#0B3532"/><rect x="7" y="15" width="1" height="1" fill="#0B3532"/><rect x="9" y="15" width="1" height="1" fill="#0B3532"/><rect x="12" y="15" width="1" height="1" fill="#0B3532"/><rect x="13" y="15" width="1" height="1" fill="#0B3532"/><rect x="14" y="15" width="1" height="1" fill="#0B3532"/><rect x="18" y="15" width="1" height="1" fill="#0B3532"/><rect x="21" y="15" width="1" height="1" fill="#0B3532"/><rect x="24" y="15" width="1" height="1" fill="#0B3532"/><rect x="26" y="15" width="1" height="1" fill="#0B3532"/><rect x="27" y="15" width="1" height="1" fill="#0B3532"/><rect x="32" y="15" width="1" height="1" fill="#0B3532"/><rect x="4" y="16" width="1" height="1" fill="#0B3532"/><rect x="8" y="16" width="1" height="1" fill="#0B3532"/><rect x="9" y="16" width="1" height="1" fill="#0B3532"/><rect x="10" y="16" width="1" height="1" fill="#0B3532"/><rect x="11" y="16" width="1" height="1" fill="#0B3532"/><rect x="12" y="16" width="1" height="1" fill="#0B3532"/><rect x="16" y="16" width="1" height="1" fill="#0B3532"/><rect x="18" y="16" width="1" height="1" fill="#0B3532"/><rect x="19" y="16" width="1" height="1" fill="#0B3532"/><rect x="21" y="16" width="1" height="1" fill="#0B3532"/><rect x="22" y="16" width="1" height="1" fill="#0B3532"/><rect x="24" y="16" width="1" height="1" fill="#0B3532"/><rect x="27" y="16" width="1" height="1" fill="#0B3532"/><rect x="28" y="16" width="1" height="1" fill="#0B3532"/><rect x="29" y="16" width="1" height="1" fill="#0B3532"/><rect x="32" y="16" width="1" height="1" fill="#0B3532"/><rect x="2" y="17" width="1" height="1" fill="#0B3532"/><rect x="4" y="17" width="1" height="1" fill="#0B3532"/><rect x="7" y="17" width="1" height="1" fill="#0B3532"/><rect x="9" y="17" width="1" height="1" fill="#0B3532"/><rect x="12" y="17" width="1" height="1" fill="#0B3532"/><rect x="14" y="17" width="1" height="1" fill="#0B3532"/><rect x="15" y="17" width="1" height="1" fill="#0B3532"/><rect x="18" y="17" width="1" height="1" fill="#0B3532"/><rect x="19" y="17" width="1" height="1" fill="#0B3532"/><rect x="22" y="17" width="1" height="1" fill="#0B3532"/><rect x="25" y="17" width="1" height="1" fill="#0B3532"/><rect x="27" y="17" width="1" height="1" fill="#0B3532"/><rect x="29" y="17" width="1" height="1" fill="#0B3532"/><rect x="32" y="17" width="1" height="1" fill="#0B3532"/><rect x="2" y="18" width="1" height="1" fill="#0B3532"/><rect x="4" y="18" width="1" height="1" fill="#0B3532"/><rect x="5" y="18" width="1" height="1" fill="#0B3532"/><rect x="8" y="18" width="1" height="1" fill="#0B3532"/><rect x="11" y="18" width="1" height="1" fill="#0B3532"/><rect x="15" y="18" width="1" height="1" fill="#0B3532"/><rect x="17" y="18" width="1" height="1" fill="#0B3532"/><rect x="21" y="18" width="1" height="1" fill="#0B3532"/><rect x="22" y="18" width="1" height="1" fill="#0B3532"/><rect x="23" y="18" width="1" height="1" fill="#0B3532"/><rect x="24" y="18" width="1" height="1" fill="#0B3532"/><rect x="25" y="18" width="1" height="1" fill="#0B3532"/><rect x="28" y="18" width="1" height="1" fill="#0B3532"/><rect x="30" y="18" width="1" height="1" fill="#0B3532"/><rect x="32" y="18" width="1" height="1" fill="#0B3532"/><rect x="3" y="19" width="1" height="1" fill="#0B3532"/><rect x="6" y="19" width="1" height="1" fill="#0B3532"/><rect x="7" y="19" width="1" height="1" fill="#0B3532"/><rect x="8" y="19" width="1" height="1" fill="#0B3532"/><rect x="9" y="19" width="1" height="1" fill="#0B3532"/><rect x="11" y="19" width="1" height="1" fill="#0B3532"/><rect x="12" y="19" width="1" height="1" fill="#0B3532"/><rect x="14" y="19" width="1" height="1" fill="#0B3532"/><rect x="17" y="19" width="1" height="1" fill="#0B3532"/><rect x="19" y="19" width="1" height="1" fill="#0B3532"/><rect x="27" y="19" width="1" height="1" fill="#0B3532"/><rect x="31" y="19" width="1" height="1" fill="#0B3532"/><rect x="32" y="19" width="1" height="1" fill="#0B3532"/><rect x="33" y="19" width="1" height="1" fill="#0B3532"/><rect x="1" y="20" width="1" height="1" fill="#0B3532"/><rect x="3" y="20" width="1" height="1" fill="#0B3532"/><rect x="4" y="20" width="1" height="1" fill="#0B3532"/><rect x="5" y="20" width="1" height="1" fill="#0B3532"/><rect x="9" y="20" width="1" height="1" fill="#0B3532"/><rect x="10" y="20" width="1" height="1" fill="#0B3532"/><rect x="11" y="20" width="1" height="1" fill="#0B3532"/><rect x="12" y="20" width="1" height="1" fill="#0B3532"/><rect x="15" y="20" width="1" height="1" fill="#0B3532"/><rect x="16" y="20" width="1" height="1" fill="#0B3532"/><rect x="18" y="20" width="1" height="1" fill="#0B3532"/><rect x="19" y="20" width="1" height="1" fill="#0B3532"/><rect x="21" y="20" width="1" height="1" fill="#0B3532"/><rect x="22" y="20" width="1" height="1" fill="#0B3532"/><rect x="23" y="20" width="1" height="1" fill="#0B3532"/><rect x="24" y="20" width="1" height="1" fill="#0B3532"/><rect x="26" y="20" width="1" height="1" fill="#0B3532"/><rect x="28" y="20" width="1" height="1" fill="#0B3532"/><rect x="32" y="20" width="1" height="1" fill="#0B3532"/><rect x="3" y="21" width="1" height="1" fill="#0B3532"/><rect x="6" y="21" width="1" height="1" fill="#0B3532"/><rect x="7" y="21" width="1" height="1" fill="#0B3532"/><rect x="10" y="21" width="1" height="1" fill="#0B3532"/><rect x="15" y="21" width="1" height="1" fill="#0B3532"/><rect x="17" y="21" width="1" height="1" fill="#0B3532"/><rect x="18" y="21" width="1" height="1" fill="#0B3532"/><rect x="19" y="21" width="1" height="1" fill="#0B3532"/><rect x="22" y="21" width="1" height="1" fill="#0B3532"/><rect x="25" y="21" width="1" height="1" fill="#0B3532"/><rect x="33" y="21" width="1" height="1" fill="#0B3532"/><rect x="3" y="22" width="1" height="1" fill="#0B3532"/><rect x="4" y="22" width="1" height="1" fill="#0B3532"/><rect x="5" y="22" width="1" height="1" fill="#0B3532"/><rect x="8" y="22" width="1" height="1" fill="#0B3532"/><rect x="13" y="22" width="1" height="1" fill="#0B3532"/><rect x="14" y="22" width="1" height="1" fill="#0B3532"/><rect x="15" y="22" width="1" height="1" fill="#0B3532"/><rect x="16" y="22" width="1" height="1" fill="#0B3532"/><rect x="17" y="22" width="1" height="1" fill="#0B3532"/><rect x="19" y="22" width="1" height="1" fill="#0B3532"/><rect x="22" y="22" width="1" height="1" fill="#0B3532"/><rect x="25" y="22" width="1" height="1" fill="#0B3532"/><rect x="26" y="22" width="1" height="1" fill="#0B3532"/><rect x="27" y="22" width="1" height="1" fill="#0B3532"/><rect x="30" y="22" width="1" height="1" fill="#0B3532"/><rect x="31" y="22" width="1" height="1" fill="#0B3532"/><rect x="32" y="22" width="1" height="1" fill="#0B3532"/><rect x="33" y="22" width="1" height="1" fill="#0B3532"/><rect x="1" y="23" width="1" height="1" fill="#0B3532"/><rect x="2" y="23" width="1" height="1" fill="#0B3532"/><rect x="4" y="23" width="1" height="1" fill="#0B3532"/><rect x="6" y="23" width="1" height="1" fill="#0B3532"/><rect x="7" y="23" width="1" height="1" fill="#0B3532"/><rect x="8" y="23" width="1" height="1" fill="#0B3532"/><rect x="12" y="23" width="1" height="1" fill="#0B3532"/><rect x="14" y="23" width="1" height="1" fill="#0B3532"/><rect x="15" y="23" width="1" height="1" fill="#0B3532"/><rect x="16" y="23" width="1" height="1" fill="#0B3532"/><rect x="18" y="23" width="1" height="1" fill="#0B3532"/><rect x="20" y="23" width="1" height="1" fill="#0B3532"/><rect x="26" y="23" width="1" height="1" fill="#0B3532"/><rect x="27" y="23" width="1" height="1" fill="#0B3532"/><rect x="28" y="23" width="1" height="1" fill="#0B3532"/><rect x="31" y="23" width="1" height="1" fill="#0B3532"/><rect x="33" y="23" width="1" height="1" fill="#0B3532"/><rect x="2" y="24" width="1" height="1" fill="#0B3532"/><rect x="3" y="24" width="1" height="1" fill="#0B3532"/><rect x="5" y="24" width="1" height="1" fill="#0B3532"/><rect x="6" y="24" width="1" height="1" fill="#0B3532"/><rect x="9" y="24" width="1" height="1" fill="#0B3532"/><rect x="11" y="24" width="1" height="1" fill="#0B3532"/><rect x="12" y="24" width="1" height="1" fill="#0B3532"/><rect x="13" y="24" width="1" height="1" fill="#0B3532"/><rect x="14" y="24" width="1" height="1" fill="#0B3532"/><rect x="15" y="24" width="1" height="1" fill="#0B3532"/><rect x="17" y="24" width="1" height="1" fill="#0B3532"/><rect x="22" y="24" width="1" height="1" fill="#0B3532"/><rect x="23" y="24" width="1" height="1" fill="#0B3532"/><rect x="24" y="24" width="1" height="1" fill="#0B3532"/><rect x="26" y="24" width="1" height="1" fill="#0B3532"/><rect x="28" y="24" width="1" height="1" fill="#0B3532"/><rect x="29" y="24" width="1" height="1" fill="#0B3532"/><rect x="30" y="24" width="1" height="1" fill="#0B3532"/><rect x="1" y="25" width="1" height="1" fill="#0B3532"/><rect x="6" y="25" width="1" height="1" fill="#0B3532"/><rect x="7" y="25" width="1" height="1" fill="#0B3532"/><rect x="8" y="25" width="1" height="1" fill="#0B3532"/><rect x="9" y="25" width="1" height="1" fill="#0B3532"/><rect x="10" y="25" width="1" height="1" fill="#0B3532"/><rect x="13" y="25" width="1" height="1" fill="#0B3532"/><rect x="15" y="25" width="1" height="1" fill="#0B3532"/><rect x="16" y="25" width="1" height="1" fill="#0B3532"/><rect x="18" y="25" width="1" height="1" fill="#0B3532"/><rect x="20" y="25" width="1" height="1" fill="#0B3532"/><rect x="22" y="25" width="1" height="1" fill="#0B3532"/><rect x="23" y="25" width="1" height="1" fill="#0B3532"/><rect x="25" y="25" width="1" height="1" fill="#0B3532"/><rect x="26" y="25" width="1" height="1" fill="#0B3532"/><rect x="27" y="25" width="1" height="1" fill="#0B3532"/><rect x="28" y="25" width="1" height="1" fill="#0B3532"/><rect x="29" y="25" width="1" height="1" fill="#0B3532"/><rect x="30" y="25" width="1" height="1" fill="#0B3532"/><rect x="33" y="25" width="1" height="1" fill="#0B3532"/><rect x="9" y="26" width="1" height="1" fill="#0B3532"/><rect x="10" y="26" width="1" height="1" fill="#0B3532"/><rect x="11" y="26" width="1" height="1" fill="#0B3532"/><rect x="12" y="26" width="1" height="1" fill="#0B3532"/><rect x="13" y="26" width="1" height="1" fill="#0B3532"/><rect x="14" y="26" width="1" height="1" fill="#0B3532"/><rect x="20" y="26" width="1" height="1" fill="#0B3532"/><rect x="22" y="26" width="1" height="1" fill="#0B3532"/><rect x="25" y="26" width="1" height="1" fill="#0B3532"/><rect x="29" y="26" width="1" height="1" fill="#0B3532"/><rect x="30" y="26" width="1" height="1" fill="#0B3532"/><rect x="33" y="26" width="1" height="1" fill="#0B3532"/><rect x="1" y="27" width="1" height="1" fill="#0B3532"/><rect x="2" y="27" width="1" height="1" fill="#0B3532"/><rect x="3" y="27" width="1" height="1" fill="#0B3532"/><rect x="4" y="27" width="1" height="1" fill="#0B3532"/><rect x="5" y="27" width="1" height="1" fill="#0B3532"/><rect x="6" y="27" width="1" height="1" fill="#0B3532"/><rect x="7" y="27" width="1" height="1" fill="#0B3532"/><rect x="10" y="27" width="1" height="1" fill="#0B3532"/><rect x="11" y="27" width="1" height="1" fill="#0B3532"/><rect x="13" y="27" width="1" height="1" fill="#0B3532"/><rect x="14" y="27" width="1" height="1" fill="#0B3532"/><rect x="21" y="27" width="1" height="1" fill="#0B3532"/><rect x="25" y="27" width="1" height="1" fill="#0B3532"/><rect x="27" y="27" width="1" height="1" fill="#0B3532"/><rect x="29" y="27" width="1" height="1" fill="#0B3532"/><rect x="30" y="27" width="1" height="1" fill="#0B3532"/><rect x="31" y="27" width="1" height="1" fill="#0B3532"/><rect x="32" y="27" width="1" height="1" fill="#0B3532"/><rect x="1" y="28" width="1" height="1" fill="#0B3532"/><rect x="7" y="28" width="1" height="1" fill="#0B3532"/><rect x="9" y="28" width="1" height="1" fill="#0B3532"/><rect x="11" y="28" width="1" height="1" fill="#0B3532"/><rect x="12" y="28" width="1" height="1" fill="#0B3532"/><rect x="15" y="28" width="1" height="1" fill="#0B3532"/><rect x="16" y="28" width="1" height="1" fill="#0B3532"/><rect x="20" y="28" width="1" height="1" fill="#0B3532"/><rect x="22" y="28" width="1" height="1" fill="#0B3532"/><rect x="23" y="28" width="1" height="1" fill="#0B3532"/><rect x="25" y="28" width="1" height="1" fill="#0B3532"/><rect x="29" y="28" width="1" height="1" fill="#0B3532"/><rect x="32" y="28" width="1" height="1" fill="#0B3532"/><rect x="33" y="28" width="1" height="1" fill="#0B3532"/><rect x="1" y="29" width="1" height="1" fill="#0B3532"/><rect x="3" y="29" width="1" height="1" fill="#0B3532"/><rect x="4" y="29" width="1" height="1" fill="#0B3532"/><rect x="5" y="29" width="1" height="1" fill="#0B3532"/><rect x="7" y="29" width="1" height="1" fill="#0B3532"/><rect x="11" y="29" width="1" height="1" fill="#0B3532"/><rect x="15" y="29" width="1" height="1" fill="#0B3532"/><rect x="16" y="29" width="1" height="1" fill="#0B3532"/><rect x="17" y="29" width="1" height="1" fill="#0B3532"/><rect x="21" y="29" width="1" height="1" fill="#0B3532"/><rect x="22" y="29" width="1" height="1" fill="#0B3532"/><rect x="23" y="29" width="1" height="1" fill="#0B3532"/><rect x="25" y="29" width="1" height="1" fill="#0B3532"/><rect x="26" y="29" width="1" height="1" fill="#0B3532"/><rect x="27" y="29" width="1" height="1" fill="#0B3532"/><rect x="28" y="29" width="1" height="1" fill="#0B3532"/><rect x="29" y="29" width="1" height="1" fill="#0B3532"/><rect x="30" y="29" width="1" height="1" fill="#0B3532"/><rect x="1" y="30" width="1" height="1" fill="#0B3532"/><rect x="3" y="30" width="1" height="1" fill="#0B3532"/><rect x="4" y="30" width="1" height="1" fill="#0B3532"/><rect x="5" y="30" width="1" height="1" fill="#0B3532"/><rect x="7" y="30" width="1" height="1" fill="#0B3532"/><rect x="9" y="30" width="1" height="1" fill="#0B3532"/><rect x="10" y="30" width="1" height="1" fill="#0B3532"/><rect x="14" y="30" width="1" height="1" fill="#0B3532"/><rect x="15" y="30" width="1" height="1" fill="#0B3532"/><rect x="16" y="30" width="1" height="1" fill="#0B3532"/><rect x="24" y="30" width="1" height="1" fill="#0B3532"/><rect x="27" y="30" width="1" height="1" fill="#0B3532"/><rect x="29" y="30" width="1" height="1" fill="#0B3532"/><rect x="30" y="30" width="1" height="1" fill="#0B3532"/><rect x="1" y="31" width="1" height="1" fill="#0B3532"/><rect x="3" y="31" width="1" height="1" fill="#0B3532"/><rect x="4" y="31" width="1" height="1" fill="#0B3532"/><rect x="5" y="31" width="1" height="1" fill="#0B3532"/><rect x="7" y="31" width="1" height="1" fill="#0B3532"/><rect x="12" y="31" width="1" height="1" fill="#0B3532"/><rect x="13" y="31" width="1" height="1" fill="#0B3532"/><rect x="15" y="31" width="1" height="1" fill="#0B3532"/><rect x="18" y="31" width="1" height="1" fill="#0B3532"/><rect x="23" y="31" width="1" height="1" fill="#0B3532"/><rect x="25" y="31" width="1" height="1" fill="#0B3532"/><rect x="29" y="31" width="1" height="1" fill="#0B3532"/><rect x="30" y="31" width="1" height="1" fill="#0B3532"/><rect x="31" y="31" width="1" height="1" fill="#0B3532"/><rect x="33" y="31" width="1" height="1" fill="#0B3532"/><rect x="1" y="32" width="1" height="1" fill="#0B3532"/><rect x="7" y="32" width="1" height="1" fill="#0B3532"/><rect x="11" y="32" width="1" height="1" fill="#0B3532"/><rect x="12" y="32" width="1" height="1" fill="#0B3532"/><rect x="13" y="32" width="1" height="1" fill="#0B3532"/><rect x="16" y="32" width="1" height="1" fill="#0B3532"/><rect x="17" y="32" width="1" height="1" fill="#0B3532"/><rect x="18" y="32" width="1" height="1" fill="#0B3532"/><rect x="19" y="32" width="1" height="1" fill="#0B3532"/><rect x="21" y="32" width="1" height="1" fill="#0B3532"/><rect x="22" y="32" width="1" height="1" fill="#0B3532"/><rect x="24" y="32" width="1" height="1" fill="#0B3532"/><rect x="25" y="32" width="1" height="1" fill="#0B3532"/><rect x="26" y="32" width="1" height="1" fill="#0B3532"/><rect x="27" y="32" width="1" height="1" fill="#0B3532"/><rect x="1" y="33" width="1" height="1" fill="#0B3532"/><rect x="2" y="33" width="1" height="1" fill="#0B3532"/><rect x="3" y="33" width="1" height="1" fill="#0B3532"/><rect x="4" y="33" width="1" height="1" fill="#0B3532"/><rect x="5" y="33" width="1" height="1" fill="#0B3532"/><rect x="6" y="33" width="1" height="1" fill="#0B3532"/><rect x="7" y="33" width="1" height="1" fill="#0B3532"/><rect x="9" y="33" width="1" height="1" fill="#0B3532"/><rect x="12" y="33" width="1" height="1" fill="#0B3532"/><rect x="15" y="33" width="1" height="1" fill="#0B3532"/><rect x="17" y="33" width="1" height="1" fill="#0B3532"/><rect x="20" y="33" width="1" height="1" fill="#0B3532"/><rect x="21" y="33" width="1" height="1" fill="#0B3532"/><rect x="22" y="33" width="1" height="1" fill="#0B3532"/><rect x="23" y="33" width="1" height="1" fill="#0B3532"/><rect x="25" y="33" width="1" height="1" fill="#0B3532"/><rect x="26" y="33" width="1" height="1" fill="#0B3532"/><rect x="29" y="33" width="1" height="1" fill="#0B3532"/><rect x="30" y="33" width="1" height="1" fill="#0B3532"/><rect x="32" y="33" width="1" height="1" fill="#0B3532"/></svg>
+            </div>
+            <div style="font-size:12px;font-weight:700;">微信扫一扫 · 立即预约下单</div>
+            <div style="font-size:11px;opacity:0.9;margin-top:3px;">24 小时服务热线：${escapeHtml(STATE.site.phone)}</div>
+          </div>
+          <div style="font-size:11.5px;color:#64748B;margin-top:10px;">正式上线后直接替换为您公司真实的微信服务号/小程序码，打印贴在病房床头、医院宣传折页或社区展架即可扫码收款。</div>
+          <div class="modal-foot" style="justify-content:center;">
+            <button class="a-btn a-btn-teal" id="closeQrBtn">关闭预览</button>
+          </div>
+        </div>
+      `);
+      document.getElementById("closeQrBtn").addEventListener("click", closeAdminModal);
+    }
+
+    function exportOrdersCsv() {
+      const rows = getFilteredAdminOrders();
+      const headers = ["订单编号", "下单时间", "服务分类", "套餐名称", "数量", "预约日期", "服务地点/床号", "联系人", "联系电话", "累计实付(元)", "订单状态", "微信支付流水号", "后台备注"];
+      const csvLines = [headers.join(",")];
+      rows.forEach((o) => {
+        const vals = [
+          o.id,
+          o.createdAt,
+          o.serviceName,
+          o.pkgName,
+          `${o.qty}${o.unit}`,
+          o.serviceDate,
+          o.address,
+          o.customer,
+          o.phone,
+          fmtMoney(o.status === "unpaid" ? 0 : getOrderPaidTotal(o)),
+          STATUS_MAP[o.status].label,
+          o.wxTradeNo || "-",
+          o.adminNote || ""
+        ].map((v) => `"${String(v).replace(/"/g, '""')}"`);
+        csvLines.push(vals.join(","));
+      });
+      const blob = new Blob(["\uFEFF" + csvLines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `天祝县惠家服务_订单对账明细_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`已导出 ${rows.length} 条订单对账表（Excel 打开无乱码）`);
+    }
+
+    function renderAll() {
+      renderMobile();
+      renderAdmin();
+    }
+
+    /* ==================== 全局事件绑定 ==================== */
+    document.querySelectorAll("#viewSwitch .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#viewSwitch .seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.body.classList.remove("view-mobile", "view-admin");
+        if (btn.dataset.view === "mobile") document.body.classList.add("view-mobile");
+        if (btn.dataset.view === "admin") document.body.classList.add("view-admin");
+      });
+    });
+
+    document.getElementById("complianceToggleBtn").addEventListener("click", (e) => {
+      STATE.complianceMode = !STATE.complianceMode;
+      e.target.classList.toggle("compliance-on", STATE.complianceMode);
+      e.target.textContent = STATE.complianceMode ? "当前：小程序家政合规文案" : "当前：服务号 H5 原文案";
+      renderAll();
+      showToast(STATE.complianceMode ? "已切换为微信小程序家政类目合规文案预览" : "已切回参考图标准原文案（服务号 H5 推荐）");
+    });
+
+    document.getElementById("qrPosterBtn").addEventListener("click", openQrPosterModal);
+
+    document.getElementById("resetDemoBtn").addEventListener("click", () => {
+      STATE = createInitialState();
+      const cBtn = document.getElementById("complianceToggleBtn");
+      cBtn.classList.remove("compliance-on");
+      cBtn.textContent = "当前：服务号 H5 原文案";
+      closeMpSheet();
+      closeAdminModal();
+      renderAll();
+      showToast("已重置全部演示数据");
+    });
+
+    document.getElementById("mpBackBtn").addEventListener("click", () => {
+      STATE.mpTab = "home";
+      renderMobile();
+    });
+
+    document.querySelectorAll(".mp-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        STATE.mpTab = tab.dataset.mptab;
+        renderMobile();
+      });
+    });
+
+    document.getElementById("floatingCsBtn").addEventListener("click", () => openCustomerServiceSheet());
+
+    document.getElementById("mpSubmitOrderBtn").addEventListener("click", () => {
+      const svc = STATE.services.find((s) => s.id === STATE.activeServiceId);
+      const pkg = svc && svc.packages.find((p) => p.id === STATE.bookingDraft.pkgId);
+      if (!svc || !pkg) return;
+      if (!STATE.bookingDraft.address.trim()) return showToast("请填写" + svc.addrLabel);
+      if (!STATE.bookingDraft.customer.trim()) return showToast("请填写联系人姓名");
+      if (!STATE.bookingDraft.phone.trim()) return showToast("请填写联系电话");
+      if (!STATE.bookingDraft.agreed) return showToast("请先勾选同意《用户服务协议与隐私保护指引》");
+      openWeChatPaySheet({ type: "new", svc, pkg, draft: STATE.bookingDraft });
+    });
+
+    document.querySelectorAll("#adminNav .an-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        STATE.adminTab = tab.dataset.atab;
+        renderAdmin();
+      });
+    });
+
+    document.getElementById("mpSheetMask").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeMpSheet();
+    });
+    document.getElementById("adminModalMask").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeAdminModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeAdminModal();
+        closeMpSheet();
+      }
+    });
+
+    // 手机扫码打开时自动切入“仅扫码客户端”全屏体验，电脑端保持双屏实时联动
+    if (window.innerWidth <= 768) {
+      document.body.classList.add("view-mobile");
+      document.querySelectorAll("#viewSwitch .seg-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.view === "mobile");
+      });
+    }
+
+    // 首次初始化渲染
+    renderAll();
+  </script>
+</body>
+</html>
